@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#111216" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <title>LifeOS — Inglês</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    /* Inglês — sequência, mapa de dias, vocabulário e diário */
+    .ingles-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    @media (max-width: 760px) { .ingles-cols { grid-template-columns: minmax(0, 1fr); } }
+
+    .streak-hero { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .streak-number { font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+    .streak-label { font-size: .93rem; color: var(--text2); }
+    .streak-btn { margin-left: auto; }
+
+    .heatmap { display: grid; grid-template-columns: repeat(35, minmax(0, 1fr)); gap: 3px; }
+    .heat-cell { aspect-ratio: 1; max-width: 100%; border-radius: 2px; background: var(--bg5); transition: background var(--transition); }
+    .heat-cell.done { background: var(--accent); }
+    @media (max-width: 640px) { .heatmap { grid-template-columns: repeat(18, minmax(0, 1fr)); } }
+
+    .vocab-list, .study-log { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+    .vocab-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 38px; padding: 6px 4px; border-bottom: 1px solid var(--border); transition: background var(--transition); }
+    .vocab-item:hover { background: var(--bg4); }
+    .vocab-item > div:first-child { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
+    .vocab-word { font-weight: 600; font-size: .93rem; color: var(--text); }
+    .vocab-trans { font-size: .9rem; color: var(--text2); }
+    .vocab-actions { opacity: 0; transition: opacity var(--transition); }
+    .vocab-item:hover .vocab-actions, .vocab-actions:focus-within { opacity: 1; }
+
+    .log-item { padding: 10px 4px; border-bottom: 1px solid var(--border); }
+    .log-item-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .log-item-date { font-family: var(--font-mono); font-size: .75rem; color: var(--text3); }
+    .log-item-text { font-size: .9rem; color: var(--text2); line-height: 1.5; overflow-wrap: anywhere; }
+    .vocab-list .empty-state, .study-log .empty-state { border: 0; padding: 18px 4px; text-align: left; }
+  </style>
+</head>
+<body>
+<div class="os-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><span class="logo-mark">⬡</span><span class="logo-text">LifeOS</span></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><span class="nav-icon">◈</span><span class="nav-label">Dashboard</span></a>
+      <a href="tarefas.html" class="nav-item"><span class="nav-icon">◻</span><span class="nav-label">Tarefas</span></a>
+      <a href="metas.html" class="nav-item"><span class="nav-icon">◎</span><span class="nav-label">Metas</span></a>
+      <a href="treinos.html" class="nav-item"><span class="nav-icon">△</span><span class="nav-label">Treinos</span></a>
+      <a href="carreira.html" class="nav-item"><span class="nav-icon">◇</span><span class="nav-label">Carreira</span></a>
+      <a href="ingles.html" class="nav-item active"><span class="nav-icon">◉</span><span class="nav-label">Inglês</span></a>
+      <a href="audiolivros.html" class="nav-item"><span class="nav-icon">○</span><span class="nav-label">Audiolivros</span></a>
+      <a href="perfil.html" class="nav-item"><span class="nav-icon">◐</span><span class="nav-label">Perfil</span></a>
+      <a href="guia.html" class="nav-item"><span class="nav-icon">✦</span><span class="nav-label">Guia</span></a>
+    </nav>
+    <div class="sidebar-footer"><div class="system-status"><span class="status-dot"></span><span title="Seus dados ficam salvos neste navegador">Salvo localmente</span></div><div class="sidebar-version">v0.7.1</div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="page-breadcrumb"><span class="breadcrumb-root">LifeOS</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Inglês</span></div>
+      </div>
+      <div class="topbar-right"><div class="topbar-datetime" id="topbarDatetime"></div></div>
+    </header>
+
+    <div class="content-body">
+      <div class="page-header">
+        <h1 class="page-title">Inglês</h1>
+        <p class="page-subtitle">Estude um pouco todo dia: marque o dia, salve palavras novas e anote o que fez.</p>
+      </div>
+
+      <!-- Streak hero -->
+      <div class="streak-hero">
+        <div class="streak-number" id="streakNum">0</div>
+        <div class="streak-label">dias seguidos de estudo</div>
+        <div class="streak-btn">
+          <button class="btn btn-primary" onclick="markToday()" id="markTodayBtn">Marcar hoje como estudado</button>
+        </div>
+      </div>
+
+      <!-- Heatmap -->
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">◉</span> Últimos 35 dias</div>
+        <div class="heatmap" id="heatmap"></div>
+      </div>
+
+      <div class="ingles-cols">
+
+        <!-- Vocabulário -->
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◎</span> Vocabulário</div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <input type="text" class="form-input" id="vocabWord" placeholder="Palavra (EN)" style="flex:1" />
+            <input type="text" class="form-input" id="vocabTrans" placeholder="Tradução (PT)" style="flex:1" />
+            <button class="btn btn-primary" onclick="addVocab()">Salvar</button>
+          </div>
+          <div class="vocab-list" id="vocabList">
+            <div class="empty-state"><div class="empty-state-icon">◎</div><div class="empty-state-text">Nenhuma palavra salva ainda.</div></div>
+          </div>
+        </div>
+
+        <!-- Diário de estudos -->
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◐</span> Diário de estudos</div>
+          <div class="form-group">
+            <label class="form-label">O que estudei hoje?</label>
+            <textarea class="form-textarea" id="logText" placeholder="Ex: Assisti um episódio em inglês, fiz 20 palavras no Anki..." style="height:70px"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:16px">
+            <select class="form-select" id="logTipo">
+              <option value="leitura">Leitura</option>
+              <option value="escuta">Escuta</option>
+              <option value="fala">Fala</option>
+              <option value="escrita">Escrita</option>
+              <option value="vocabulário">Vocabulário</option>
+              <option value="gramática">Gramática</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="addLog()">Salvar</button>
+          </div>
+          <div class="study-log" id="studyLog">
+            <div class="empty-state"><div class="empty-state-icon">◐</div><div class="empty-state-text">Nenhum estudo registrado ainda.</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  function showToast(msg) {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // ── Streak ──
+  function getStudiedDays() { return JSON.parse(localStorage.getItem('lifeos_ingles_days') || '[]'); }
+  function saveStudiedDays(d) { localStorage.setItem('lifeos_ingles_days', JSON.stringify(d)); }
+
+  function calcStreak() {
+    const days = getStudiedDays().sort();
+    if (days.length === 0) return 0;
+    let streak = 0;
+    let current = new Date();
+    current.setHours(0,0,0,0);
+    for (let i = 0; i < 365; i++) {
+      const ds = current.toDateString();
+      if (days.includes(ds)) { streak++; current.setDate(current.getDate()-1); }
+      else break;
+    }
+    return streak;
+  }
+
+  function markToday() {
+    const today = new Date().toDateString();
+    const days = getStudiedDays();
+    if (days.includes(today)) { showToast('Já marcado hoje!'); return; }
+    days.push(today);
+    saveStudiedDays(days);
+    updateStreak();
+    renderHeatmap();
+    showToast('🔥 Streak mantida!');
+  }
+
+  function updateStreak() {
+    const streak = calcStreak();
+    localStorage.setItem('lifeos_ingles_streak', streak);
+    const el = document.getElementById('streakNum');
+    if (el) el.textContent = streak;
+    const btn = document.getElementById('markTodayBtn');
+    if (btn) {
+      const today = new Date().toDateString();
+      if (getStudiedDays().includes(today)) {
+        btn.textContent = 'Hoje já está marcado';
+        btn.disabled = true;
+        btn.className = 'btn btn-ghost';
+      }
+    }
+  }
+
+  function renderHeatmap() {
+    const container = document.getElementById('heatmap');
+    if (!container) return;
+    const days = getStudiedDays();
+    container.innerHTML = '';
+    for (let i = 34; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const cell = document.createElement('div');
+      cell.className = 'heat-cell' + (days.includes(d.toDateString()) ? ' done' : '');
+      cell.title = d.toLocaleDateString('pt-BR');
+      container.appendChild(cell);
+    }
+  }
+
+  // ── Vocab ──
+  function getVocab() { return JSON.parse(localStorage.getItem('lifeos_vocab') || '[]'); }
+  function saveVocab(v) { localStorage.setItem('lifeos_vocab', JSON.stringify(v)); }
+
+  function addVocab() {
+    const word = document.getElementById('vocabWord').value.trim();
+    const trans = document.getElementById('vocabTrans').value.trim();
+    if (!word || !trans) { showToast('Preencha palavra e tradução!'); return; }
+    const vocab = getVocab();
+    vocab.unshift({ id: Date.now().toString(), word, trans });
+    saveVocab(vocab);
+    document.getElementById('vocabWord').value = '';
+    document.getElementById('vocabTrans').value = '';
+    renderVocab();
+    showToast('Palavra adicionada!');
+  }
+
+  function deleteVocab(id) {
+    saveVocab(getVocab().filter(v => v.id !== id));
+    renderVocab();
+  }
+
+  function renderVocab() {
+    const list = document.getElementById('vocabList');
+    if (!list) return;
+    const vocab = getVocab();
+    if (vocab.length === 0) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">◎</div><div class="empty-state-text">Nenhuma palavra salva ainda.</div></div>';
+      return;
+    }
+    list.innerHTML = '';
+    vocab.slice(0, 20).forEach(v => {
+      const div = document.createElement('div');
+      div.className = 'vocab-item';
+      div.innerHTML = `
+        <div>
+          <div class="vocab-word">${escHtml(v.word)}</div>
+          <div class="vocab-trans">${escHtml(v.trans)}</div>
+        </div>
+        <div class="vocab-actions">
+          <button class="btn btn-danger btn-sm" onclick="deleteVocab('${v.id}')">✕</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  // ── Study Log ──
+  function getLogs() { return JSON.parse(localStorage.getItem('lifeos_ingles_log') || '[]'); }
+  function saveLogs(l) { localStorage.setItem('lifeos_ingles_log', JSON.stringify(l)); }
+
+  function addLog() {
+    const text = document.getElementById('logText').value.trim();
+    if (!text) { showToast('Digite o que estudou!'); return; }
+    const logs = getLogs();
+    logs.unshift({
+      id: Date.now().toString(),
+      text,
+      tipo: document.getElementById('logTipo').value,
+      date: new Date().toLocaleDateString('pt-BR'),
+    });
+    if (logs.length > 50) logs.pop();
+    saveLogs(logs);
+    document.getElementById('logText').value = '';
+    renderLog();
+    showToast('Registro salvo!');
+  }
+
+  function renderLog() {
+    const container = document.getElementById('studyLog');
+    if (!container) return;
+    const logs = getLogs();
+    if (logs.length === 0) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">◐</div><div class="empty-state-text">Nenhum estudo registrado ainda.</div></div>';
+      return;
+    }
+    container.innerHTML = '';
+    logs.slice(0, 10).forEach(l => {
+      const div = document.createElement('div');
+      div.className = 'log-item';
+      div.innerHTML = `
+        <div class="log-item-header">
+          <span class="badge">${escHtml(l.tipo)}</span>
+          <span class="log-item-date">${l.date}</span>
+        </div>
+        <div class="log-item-text">${escHtml(l.text)}</div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const dt = document.getElementById('topbarDatetime');
+    if (dt) dt.textContent = new Date().toLocaleString('pt-BR', { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    const overlay = document.createElement('div'); overlay.className = 'sidebar-overlay'; document.body.appendChild(overlay);
+    const toggle = document.getElementById('menuToggle'), sidebar = document.querySelector('.sidebar');
+    if (toggle && sidebar) {
+      toggle.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); });
+      overlay.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); });
+    }
+    updateStreak();
+    renderHeatmap();
+    renderVocab();
+    renderLog();
+  });
+</script>
+<script src="../js/pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#111216" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <title>LifeOS — Audiolivros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    /* Audiolivros — player e biblioteca */
+    .audio-stat-label { font-size: .86rem; color: var(--text2); margin-bottom: 4px; }
+    .audio-stat-value { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .audio-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .audio-grid { grid-template-columns: minmax(0, 1fr); } }
+
+    .player-card, .tracker-card { display: flex; flex-direction: column; gap: 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; min-width: 0; }
+    .player-card-title { font-size: .93rem; font-weight: 600; color: var(--text); }
+    .spotify-url-input { display: flex; gap: 6px; }
+    .spotify-url-input input { flex: 1; min-width: 0; }
+    .spotify-embed { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+    .spotify-embed iframe { display: block; width: 100%; border: 0; }
+    .player-hint { font-size: .8rem; color: var(--text3); }
+    .player-hint kbd { font-family: var(--font-mono); font-size: .75rem; color: var(--text2); }
+
+    .add-book-form { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .add-book-form-title { font-size: .86rem; font-weight: 500; color: var(--text2); }
+    .add-book-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .add-book-row .form-group { flex: 1; min-width: 140px; margin-bottom: 0; }
+
+    .book-list { display: flex; flex-direction: column; }
+    .book-item { padding: 12px 2px 14px; border-bottom: 1px solid var(--border); }
+    .book-item:last-child { border-bottom: 0; }
+    .book-item-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .book-cover { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--radius); background: var(--bg5); border: 1px solid var(--border2); font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: var(--text2); }
+    .book-info { flex: 1; min-width: 0; }
+    .book-title { font-size: .93rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .book-author { font-size: .86rem; color: var(--text3); }
+    .book-status-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: var(--radius-sm); border: 1px solid var(--border2); font-size: .78rem; color: var(--text2); white-space: nowrap; }
+    .book-status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--text3); }
+    .status-ouvindo::before   { background: var(--accent); }
+    .status-pausado::before   { background: var(--warn); }
+    .status-concluido::before { background: var(--ok); }
+
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+    .progress-track { flex: 1; height: 4px; background: var(--bg5); border-radius: 2px; overflow: hidden; }
+    .progress-track .progress-fill { height: 100%; background: var(--accent); border-radius: inherit; transition: width .2s var(--ease); }
+    .progress-pct { min-width: 36px; text-align: right; font-family: var(--font-mono); font-size: .78rem; color: var(--text2); font-variant-numeric: tabular-nums; }
+    .progress-input { width: 100%; margin: 6px 0 2px; accent-color: var(--accent); }
+
+    .book-notes { width: 100%; min-height: 54px; margin-top: 6px; padding: 8px 10px; resize: vertical; background: var(--bg); border: 1px solid var(--border2); border-radius: var(--radius); color: var(--text); font: inherit; font-size: .9rem; line-height: 1.5; outline: none; transition: border-color var(--transition), box-shadow var(--transition); }
+    .book-notes::placeholder { color: var(--text3); }
+    .book-notes:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .book-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .book-actions .form-select { width: auto; height: 26px; font-size: .86rem; }
+
+    .empty-books { padding: 18px 2px; font-size: .93rem; color: var(--text3); }
+    .empty-books-icon { display: none; }
+  </style>
+</head>
+<body>
+<div class="os-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-mark">⬡</span>
+      <span class="logo-text">LifeOS</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><span class="nav-icon">◈</span><span class="nav-label">Dashboard</span></a>
+      <a href="tarefas.html"  class="nav-item"><span class="nav-icon">◻</span><span class="nav-label">Tarefas</span></a>
+      <a href="metas.html"    class="nav-item"><span class="nav-icon">◎</span><span class="nav-label">Metas</span></a>
+      <a href="treinos.html"    class="nav-item"><span class="nav-icon">△</span><span class="nav-label">Treinos</span></a>
+      <a href="carreira.html" class="nav-item"><span class="nav-icon">◇</span><span class="nav-label">Carreira</span></a>
+      <a href="ingles.html"   class="nav-item"><span class="nav-icon">◉</span><span class="nav-label">Inglês</span></a>
+      <a href="audiolivros.html" class="nav-item active"><span class="nav-icon">◈</span><span class="nav-label">Audiolivros</span></a>
+      <a href="perfil.html" class="nav-item"><span class="nav-icon">◐</span><span class="nav-label">Perfil</span></a>
+      <a href="guia.html" class="nav-item"><span class="nav-icon">✦</span><span class="nav-label">Guia</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="system-status"><span class="status-dot"></span><span title="Seus dados ficam salvos neste navegador">Salvo localmente</span></div>
+      <div class="sidebar-version">v0.7.1</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="content-body">
+      <div class="page-header">
+        <h1 class="page-title">Audiolivros</h1>
+        <p class="page-subtitle">Ouça pelo Spotify e acompanhe o progresso e as anotações de cada livro.</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="audio-stats metric-strip">
+        <div class="audio-stat">
+          <div class="audio-stat-label">Total</div>
+          <div class="audio-stat-value" id="statTotal">0</div>
+        </div>
+        <div class="audio-stat">
+          <div class="audio-stat-label">Ouvindo</div>
+          <div class="audio-stat-value" id="statOuvindo">0</div>
+        </div>
+        <div class="audio-stat">
+          <div class="audio-stat-label">Concluídos</div>
+          <div class="audio-stat-value" id="statConcluido">0</div>
+        </div>
+      </div>
+
+      <div class="audio-grid">
+
+        <!-- ── PLAYER SPOTIFY ── -->
+        <div class="player-card">
+          <div class="player-card-title">Player do Spotify</div>
+
+          <div class="spotify-url-input">
+            <input type="url" class="form-input" id="spotifyUrl"
+              placeholder="Cole o link da playlist ou audiolivro do Spotify..." />
+            <button class="btn btn-primary btn-sm" onclick="loadSpotify()">Carregar</button>
+          </div>
+
+          <div class="spotify-embed" id="spotifyEmbed">
+            <div style="padding:28px 16px;text-align:center;color:var(--text3);font-size:.9rem">
+              Cole o link de uma playlist ou audiolivro e clique em Carregar.
+            </div>
+          </div>
+
+          <div class="player-hint">
+            No Spotify: abra a playlist, toque em <kbd>⋯</kbd>, depois Compartilhar e Copiar link.
+          </div>
+        </div>
+
+        <!-- ── TRACKER DE LIVROS ── -->
+        <div class="tracker-card">
+          <div class="player-card-title">Biblioteca</div>
+
+          <!-- Formulário add -->
+          <div class="add-book-form">
+            <div class="add-book-form-title">Adicionar livro</div>
+            <div class="form-group" style="margin-bottom:8px">
+              <input type="text" class="form-input" id="bookTitle" placeholder="Título do livro" />
+            </div>
+            <div class="add-book-row">
+              <div class="form-group">
+                <input type="text" class="form-input" id="bookAuthor" placeholder="Autor" />
+              </div>
+              <div class="form-group">
+                <select class="form-select" id="bookStatus">
+                  <option value="ouvindo">Ouvindo</option>
+                  <option value="pausado">Pausado</option>
+                  <option value="concluido">Concluído</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:8px;display:flex;justify-content:flex-end">
+              <button class="btn btn-primary btn-sm" onclick="addBook()">Adicionar</button>
+            </div>
+          </div>
+
+          <!-- Lista -->
+          <div class="book-list" id="bookList"></div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // ── Storage ──────────────────────────────────────────────────────────────
+  function getBooks() { return JSON.parse(localStorage.getItem('lifeos_audiobooks') || '[]'); }
+  function saveBooks(b) { localStorage.setItem('lifeos_audiobooks', JSON.stringify(b)); }
+  function getSpotifyUrl() { return localStorage.getItem('lifeos_spotify_url') || ''; }
+  function saveSpotifyUrl(u) { localStorage.setItem('lifeos_spotify_url', u); }
+
+  function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function showToast(msg) {
+    const old = document.querySelector('.toast');
+    if (old) old.remove();
+    const t = document.createElement('div');
+    t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2200);
+  }
+
+  // ── Spotify embed ────────────────────────────────────────────────────────
+  function spotifyLinkToEmbed(url) {
+    // Aceita links tipo: https://open.spotify.com/playlist/xxx ou /album/xxx ou /show/xxx
+    try {
+      const u = new URL(url);
+      const path = u.pathname; // /playlist/37i9dQZF...
+      return `https://open.spotify.com/embed${path}?utm_source=generator&theme=0`;
+    } catch { return null; }
+  }
+
+  function loadSpotify(url) {
+    const input = document.getElementById('spotifyUrl');
+    const link = url || input?.value?.trim();
+    if (!link) return;
+
+    const embedUrl = spotifyLinkToEmbed(link);
+    if (!embedUrl) { showToast('Link inválido. Use um link do Spotify.'); return; }
+
+    saveSpotifyUrl(link);
+    document.getElementById('spotifyEmbed').innerHTML =
+      `<iframe src="${embedUrl}" width="100%" height="380" frameborder="0"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"></iframe>`;
+  }
+  // ── Capa: iniciais do título (ex.: "Hábitos Atômicos" → "HA") ───────────
+  function bookEmoji(title) {
+    const words = (title || "").trim().split(/\s+/).filter(w => w.length > 2);
+    const letters = (words.length ? words : [title || "?"]).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("");
+    return escHtml(letters || "?");
+  }
+
+  // ── Add book ─────────────────────────────────────────────────────────────
+  function addBook() {
+    const title  = document.getElementById('bookTitle').value.trim();
+    const author = document.getElementById('bookAuthor').value.trim();
+    const status = document.getElementById('bookStatus').value;
+    if (!title) { showToast('Digite o título!'); return; }
+
+    const books = getBooks();
+    books.unshift({ id: Date.now().toString(), title, author, status, progress: status === 'concluido' ? 100 : 0, notes: '', created: Date.now() });
+    saveBooks(books);
+
+    document.getElementById('bookTitle').value  = '';
+    document.getElementById('bookAuthor').value = '';
+    renderBooks();
+    showToast('Livro adicionado!');
+  }
+
+  function updateBookField(id, field, value) {
+    const books = getBooks();
+    const b = books.find(b => b.id === id);
+    if (b) { b[field] = value; saveBooks(books); }
+    if (field === 'status') renderBooks();
+    else updateStats();
+  }
+
+  function deleteBook(id) {
+    if (!confirm('Remover este audiolivro?')) return;
+    saveBooks(getBooks().filter(b => b.id !== id));
+    renderBooks();
+    showToast('Removido.');
+  }
+
+  // ── Render ───────────────────────────────────────────────────────────────
+  function updateStats() {
+    const books = getBooks();
+    document.getElementById('statTotal').textContent     = books.length;
+    document.getElementById('statOuvindo').textContent   = books.filter(b => b.status === 'ouvindo').length;
+    document.getElementById('statConcluido').textContent = books.filter(b => b.status === 'concluido').length;
+  }
+
+  function renderBooks() {
+    updateStats();
+    const list = document.getElementById('bookList');
+    const books = getBooks();
+
+    if (books.length === 0) {
+      list.innerHTML = `<div class="empty-books">Nenhum audiolivro ainda. Adicione o primeiro acima.</div>`;
+      return;
+    }
+
+    // Ordem: ouvindo → pausado → concluído
+    const order = { ouvindo: 0, pausado: 1, concluido: 2 };
+    books.sort((a,b) => order[a.status] - order[b.status]);
+
+    list.innerHTML = '';
+    books.forEach(book => {
+      const statusClass = { ouvindo:'status-ouvindo', pausado:'status-pausado', concluido:'status-concluido' }[book.status];
+      const statusLabel = { ouvindo:'Ouvindo', pausado:'Pausado', concluido:'Concluído' }[book.status];
+      const pct = book.progress || 0;
+
+      const div = document.createElement('div');
+      div.className = 'book-item';
+      div.innerHTML = `
+        <div class="book-item-header">
+          <div class="book-cover">${bookEmoji(book.title)}</div>
+          <div class="book-info">
+            <div class="book-title">${escHtml(book.title)}</div>
+            <div class="book-author">${escHtml(book.author || 'Autor desconhecido')}</div>
+          </div>
+          <span class="book-status-badge ${statusClass}">${statusLabel}</span>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="fill-${book.id}" style="width:${pct}%"></div>
+          </div>
+          <span class="progress-pct" id="pct-${book.id}">${pct}%</span>
+        </div>
+        <input type="range" class="progress-input" min="0" max="100" value="${pct}"
+          oninput="
+            document.getElementById('fill-${book.id}').style.width = this.value + '%';
+            document.getElementById('pct-${book.id}').textContent  = this.value + '%';
+            updateBookField('${book.id}', 'progress', parseInt(this.value));
+            if (parseInt(this.value) === 100) updateBookField('${book.id}', 'status', 'concluido');
+          " />
+
+        <textarea class="book-notes" placeholder="Anotações, insights, trechos marcantes..."
+          oninput="updateBookField('${book.id}', 'notes', this.value)">${escHtml(book.notes || '')}</textarea>
+
+        <div class="book-actions">
+          <select class="form-select"
+            onchange="updateBookField('${book.id}', 'status', this.value)">
+            <option value="ouvindo"  ${book.status==='ouvindo'  ?'selected':''}>Ouvindo</option>
+            <option value="pausado"  ${book.status==='pausado'  ?'selected':''}>Pausado</option>
+            <option value="concluido"${book.status==='concluido'?'selected':''}>Concluído</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="deleteBook('${book.id}')">Excluir</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    // Recarrega URL salva do Spotify
+    const savedUrl = getSpotifyUrl();
+    if (savedUrl) {
+      document.getElementById('spotifyUrl').value = savedUrl;
+      loadSpotify(savedUrl);
+    }
+
+    // Mobile sidebar
+    const overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    document.body.appendChild(overlay);
+    const toggle = document.getElementById('menuToggle');
+    const sidebar = document.querySelector('.sidebar');
+    if (toggle && sidebar) {
+      toggle.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); });
+      overlay.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); });
+    }
+
+    renderBooks();
+  });
+</script>
+<script src="../js/pwa.js"></script>
+</body>
+</html>

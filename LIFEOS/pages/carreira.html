@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#111216" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <title>LifeOS — Carreira</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    /* Carreira — funil de candidaturas */
+    .mini-stat-label { font-size: .86rem; color: var(--text2); margin-bottom: 4px; }
+    .mini-stat-value { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .kanban-col { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; min-width: 0; }
+    .kanban-col-header { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 0 12px 0 14px; border-bottom: 1px solid var(--border); }
+    .kanban-col-title { display: flex; align-items: center; gap: 8px; font-size: .93rem; font-weight: 600; color: var(--text); }
+    .kanban-col-count { min-width: 22px; height: 20px; padding: 0 6px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--bg4); font-family: var(--font-mono); font-size: .78rem; color: var(--text2); font-variant-numeric: tabular-nums; }
+    .kanban-col-body { display: flex; flex-direction: column; gap: 8px; min-height: 72px; padding: 8px; }
+    .kard { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; transition: border-color var(--transition); animation: slideIn .15s var(--ease); }
+    .kard:hover { border-color: var(--border2); }
+    .kard-company { font-size: .93rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+    .kard-role { font-size: .86rem; color: var(--text2); margin: 1px 0 8px; overflow-wrap: anywhere; }
+    .kard-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--font-mono); font-size: .75rem; color: var(--text3); }
+    .kard-meta a { color: var(--accent) !important; font-family: var(--font-body); }
+    .kard-meta a:hover { text-decoration: underline; }
+    .kard-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+    .status-dot-k { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .s-aplicada   { background: var(--text3); }
+    .s-triagem    { background: var(--warn); }
+    .s-entrevista { background: var(--accent); }
+    .s-recusada   { background: var(--danger); }
+
+    @media (max-width: 1000px) { .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px)  { .kanban { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+<div class="os-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><span class="logo-mark">⬡</span><span class="logo-text">LifeOS</span></div>
+    <nav class="sidebar-nav">
+       <a href="../index.html" class="nav-item"><span class="nav-icon">◈</span><span class="nav-label">Dashboard</span></a>
+      <a href="tarefas.html" class="nav-item"><span class="nav-icon">◻</span><span class="nav-label">Tarefas</span></a>
+      <a href="metas.html" class="nav-item"><span class="nav-icon">◎</span><span class="nav-label">Metas</span></a>
+      <a href="treinos.html" class="nav-item"><span class="nav-icon">△</span><span class="nav-label">Treinos</span></a>
+      <a href="carreira.html" class="nav-item active"><span class="nav-icon">◇</span><span class="nav-label">Carreira</span></a>
+      <a href="ingles.html" class="nav-item"><span class="nav-icon">◉</span><span class="nav-label">Inglês</span></a>
+      <a href="audiolivros.html" class="nav-item"><span class="nav-icon">○</span><span class="nav-label">Audiolivros</span></a>
+      <a href="perfil.html" class="nav-item"><span class="nav-icon">◐</span><span class="nav-label">Perfil</span></a>
+      <a href="guia.html" class="nav-item"><span class="nav-icon">✦</span><span class="nav-label">Guia</span></a>
+    </nav>
+    <div class="sidebar-footer"><div class="system-status"><span class="status-dot"></span><span title="Seus dados ficam salvos neste navegador">Salvo localmente</span></div><div class="sidebar-version">v0.7.1</div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="page-breadcrumb"><span class="breadcrumb-root">LifeOS</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Carreira</span></div>
+      </div>
+      <div class="topbar-right"><div class="topbar-datetime" id="topbarDatetime"></div></div>
+    </header>
+
+    <div class="content-body">
+      <div class="page-header">
+        <h1 class="page-title">Carreira</h1>
+        <p class="page-subtitle">Cada vaga em que você se candidatou, da candidatura até a resposta.</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="career-stats metric-strip">
+        <div class="mini-stat"><div class="mini-stat-label">Total</div><div class="mini-stat-value" id="cStatTotal">0</div></div>
+        <div class="mini-stat"><div class="mini-stat-label">Aplicadas</div><div class="mini-stat-value" id="cStatAplicada">0</div></div>
+        <div class="mini-stat"><div class="mini-stat-label">Entrevistas</div><div class="mini-stat-value" id="cStatEntrevista">0</div></div>
+        <div class="mini-stat"><div class="mini-stat-label">Taxa ativa</div><div class="mini-stat-value" id="cStatTaxa">0%</div></div>
+      </div>
+
+      <!-- Add form -->
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">+</span> Nova candidatura</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0">
+            <label class="form-label">Empresa</label>
+            <input type="text" class="form-input" id="cEmpresa" placeholder="Nome da empresa" />
+          </div>
+          <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0">
+            <label class="form-label">Cargo</label>
+            <input type="text" class="form-input" id="cCargo" placeholder="Ex: Dev Front-end" />
+          </div>
+          <div class="form-group" style="flex:1;min-width:130px;margin-bottom:0">
+            <label class="form-label">Modalidade</label>
+            <select class="form-select" id="cModalidade">
+              <option value="remoto">Remoto</option>
+              <option value="híbrido">Híbrido</option>
+              <option value="presencial">Presencial</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;min-width:130px;margin-bottom:0">
+            <label class="form-label">Link da vaga</label>
+            <input type="url" class="form-input" id="cLink" placeholder="https://..." />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px">
+          <button class="btn btn-primary" onclick="addCandidatura()">Adicionar</button>
+        </div>
+      </div>
+
+      <!-- Kanban -->
+      <div class="kanban">
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="kanban-col-title"><span class="status-dot-k s-aplicada"></span>Aplicada</span>
+            <span class="kanban-col-count" id="col-count-aplicada">0</span>
+          </div>
+          <div class="kanban-col-body" id="col-aplicada"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="kanban-col-title"><span class="status-dot-k s-triagem"></span>Triagem</span>
+            <span class="kanban-col-count" id="col-count-triagem">0</span>
+          </div>
+          <div class="kanban-col-body" id="col-triagem"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="kanban-col-title"><span class="status-dot-k s-entrevista"></span>Entrevista</span>
+            <span class="kanban-col-count" id="col-count-entrevista">0</span>
+          </div>
+          <div class="kanban-col-body" id="col-entrevista"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header">
+            <span class="kanban-col-title"><span class="status-dot-k s-recusada"></span>Recusada</span>
+            <span class="kanban-col-count" id="col-count-recusada">0</span>
+          </div>
+          <div class="kanban-col-body" id="col-recusada"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  function getCands() { return JSON.parse(localStorage.getItem('lifeos_candidaturas') || '[]'); }
+  function saveCands(c) { localStorage.setItem('lifeos_candidaturas', JSON.stringify(c)); }
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function showToast(msg) {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const dt = document.getElementById('topbarDatetime');
+    if (dt) dt.textContent = new Date().toLocaleString('pt-BR', { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    const overlay = document.createElement('div'); overlay.className = 'sidebar-overlay'; document.body.appendChild(overlay);
+    const toggle = document.getElementById('menuToggle'), sidebar = document.querySelector('.sidebar');
+    if (toggle && sidebar) {
+      toggle.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); });
+      overlay.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); });
+    }
+    renderKanban();
+  });
+
+  function addCandidatura() {
+    const empresa = document.getElementById('cEmpresa').value.trim();
+    const cargo = document.getElementById('cCargo').value.trim();
+    if (!empresa || !cargo) { showToast('Preencha empresa e cargo!'); return; }
+    const cands = getCands();
+    cands.push({
+      id: Date.now().toString(),
+      empresa, cargo,
+      modalidade: document.getElementById('cModalidade').value,
+      link: document.getElementById('cLink').value.trim(),
+      status: 'aplicada',
+      date: new Date().toLocaleDateString('pt-BR'),
+      created: Date.now(),
+    });
+    saveCands(cands);
+    document.getElementById('cEmpresa').value = '';
+    document.getElementById('cCargo').value = '';
+    document.getElementById('cLink').value = '';
+    renderKanban();
+    showToast('Candidatura adicionada!');
+  }
+
+  function moveStatus(id, status) {
+    const cands = getCands();
+    const c = cands.find(c => c.id === id);
+    if (c) { c.status = status; saveCands(cands); renderKanban(); }
+  }
+
+  function deleteCand(id) {
+    if (!confirm('Excluir candidatura?')) return;
+    saveCands(getCands().filter(c => c.id !== id));
+    renderKanban();
+    showToast('Excluída.');
+  }
+
+  function renderKanban() {
+    const cands = getCands();
+    const statuses = ['aplicada','triagem','entrevista','recusada'];
+    const nextStatus = { aplicada:'triagem', triagem:'entrevista', entrevista:'recusada' };
+    const prevStatus = { triagem:'aplicada', entrevista:'triagem', recusada:'entrevista' };
+
+    // Stats
+    document.getElementById('cStatTotal').textContent = cands.length;
+    document.getElementById('cStatAplicada').textContent = cands.filter(c => c.status === 'aplicada').length;
+    document.getElementById('cStatEntrevista').textContent = cands.filter(c => c.status === 'entrevista').length;
+    const active = cands.filter(c => c.status !== 'recusada').length;
+    document.getElementById('cStatTaxa').textContent = cands.length > 0 ? Math.round(active/cands.length*100) + '%' : '0%';
+
+    statuses.forEach(status => {
+      const col = document.getElementById('col-' + status);
+      const count = document.getElementById('col-count-' + status);
+      if (!col) return;
+      const items = cands.filter(c => c.status === status);
+      if (count) count.textContent = items.length;
+
+      if (items.length === 0) {
+        col.innerHTML = '<div style="color:var(--text3);font-size:.86rem;padding:14px 6px">Nenhuma vaga</div>';
+        return;
+      }
+      col.innerHTML = '';
+      items.sort((a,b) => b.created - a.created).forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'kard';
+        const actions = [];
+        if (nextStatus[status]) actions.push(`<button class="btn btn-ghost btn-sm" onclick="moveStatus('${c.id}','${nextStatus[status]}')">Avançar →</button>`);
+        if (prevStatus[status]) actions.push(`<button class="btn btn-ghost btn-sm" onclick="moveStatus('${c.id}','${prevStatus[status]}')">← Voltar</button>`);
+        actions.push(`<button class="btn btn-danger btn-sm" onclick="deleteCand('${c.id}')">✕</button>`);
+        div.innerHTML = `
+          <div class="kard-company">${escHtml(c.empresa)}</div>
+          <div class="kard-role">${escHtml(c.cargo)}</div>
+          <div class="kard-meta">
+            <span class="tag">${escHtml(c.modalidade)}</span>
+            <span>${c.date}</span>
+            ${c.link ? `<a href="${escHtml(c.link)}" target="_blank" style="color:var(--accent)">Ver vaga ↗</a>` : ''}
+          </div>
+          <div class="kard-actions">${actions.join('')}</div>
+        `;
+        col.appendChild(div);
+      });
+    });
+  }
+</script>
+<script src="../js/pwa.js"></script>
+</body>
+</html>

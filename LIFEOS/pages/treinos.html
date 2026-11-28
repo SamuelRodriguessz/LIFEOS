@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#111216" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <title>LifeOS — Treinos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    /* Treinos — registro e evolução no MMA */
+    .treino-cols { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .treino-cols > div { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .form-row > .form-group { flex: 1 1 140px; min-width: 0; margin-bottom: 0; }
+    .form-hint { font-size: .8rem; color: var(--text3); margin: 2px 0 10px; }
+    .notas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .notas-grid .form-group { margin-bottom: 0; }
+    .card-sub { font-size: .86rem; color: var(--text3); margin: -8px 0 14px; }
+
+    /* Evolução por área */
+    .area-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) 44px 64px; align-items: center; gap: 12px; padding: 9px 0; }
+    .area-row + .area-row { border-top: 1px solid var(--border); }
+    .area-name { font-size: .93rem; color: var(--text); }
+    .area-track { position: relative; height: 6px; background: var(--bg5); border-radius: 3px; }
+    .area-fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
+    .area-prev { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--text2); border-radius: 1px; transform: translateX(-1px); }
+    .area-val { font-family: var(--font-mono); font-size: .93rem; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+    .area-delta { font-family: var(--font-mono); font-size: .8rem; text-align: right; color: var(--text3); font-variant-numeric: tabular-nums; }
+    .area-delta.up { color: var(--ok); }
+    .area-delta.down { color: var(--danger); }
+    .area-empty { color: var(--text3); }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: .8rem; color: var(--text3); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { display: inline-block; width: 10px; height: 6px; border-radius: 3px; background: var(--accent); }
+    .legend i.mark { width: 2px; height: 12px; border-radius: 1px; background: var(--text2); }
+
+    /* Minutos por semana */
+    .weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; align-items: end; height: 132px; }
+    .week { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; min-width: 0; }
+    .week-num { font-family: var(--font-mono); font-size: .75rem; color: var(--text2); font-variant-numeric: tabular-nums; }
+    .week-col { width: 100%; min-height: 2px; background: var(--bg5); border-radius: 2px 2px 0 0; }
+    .week.current .week-col { background: var(--accent); }
+    .week-label { font-family: var(--font-mono); font-size: .72rem; color: var(--text3); white-space: nowrap; }
+    .week.current .week-label { color: var(--text); }
+
+    /* Foco */
+    .foco-list { display: flex; flex-direction: column; gap: 8px; }
+    .foco-item { font-size: .93rem; color: var(--text); line-height: 1.5; }
+    .foco-item small { display: block; font-family: var(--font-mono); font-size: .75rem; color: var(--text3); }
+
+    /* Histórico */
+    .hist { display: flex; flex-direction: column; }
+    .hist-item { padding: 12px 0; }
+    .hist-item + .hist-item { border-top: 1px solid var(--border); }
+    .hist-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hist-date { font-family: var(--font-mono); font-size: .86rem; color: var(--text2); }
+    .hist-min { font-family: var(--font-mono); font-size: .86rem; color: var(--text3); }
+    .hist-del { margin-left: auto; opacity: 0; transition: opacity var(--transition); }
+    .hist-item:hover .hist-del, .hist-del:focus-visible { opacity: 1; }
+    .hist-notas { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .nota-chip { font-family: var(--font-mono); font-size: .75rem; color: var(--text2); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 1px 6px; }
+    .hist-text { margin-top: 8px; font-size: .9rem; color: var(--text2); line-height: 1.5; overflow-wrap: anywhere; }
+    .hist-text b { font-weight: 500; color: var(--text); }
+    .hist-text a { color: var(--accent); }
+
+    @media (max-width: 1000px) { .treino-cols { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 640px) {
+      .notas-grid { grid-template-columns: minmax(0, 1fr); }
+      .area-row { grid-template-columns: 92px minmax(0, 1fr) 38px 54px; gap: 8px; }
+      .hist-del { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="os-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><span class="logo-mark">⬡</span><span class="logo-text">LifeOS</span></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><span class="nav-icon">◈</span><span class="nav-label">Dashboard</span></a>
+      <a href="tarefas.html" class="nav-item"><span class="nav-icon">◻</span><span class="nav-label">Tarefas</span></a>
+      <a href="metas.html" class="nav-item"><span class="nav-icon">◎</span><span class="nav-label">Metas</span></a>
+      <a href="treinos.html" class="nav-item active"><span class="nav-icon">△</span><span class="nav-label">Treinos</span></a>
+      <a href="carreira.html" class="nav-item"><span class="nav-icon">◇</span><span class="nav-label">Carreira</span></a>
+      <a href="ingles.html" class="nav-item"><span class="nav-icon">◉</span><span class="nav-label">Inglês</span></a>
+      <a href="audiolivros.html" class="nav-item"><span class="nav-icon">○</span><span class="nav-label">Audiolivros</span></a>
+      <a href="perfil.html" class="nav-item"><span class="nav-icon">◐</span><span class="nav-label">Perfil</span></a>
+      <a href="guia.html" class="nav-item"><span class="nav-icon">✦</span><span class="nav-label">Guia</span></a>
+    </nav>
+    <div class="sidebar-footer"><div class="system-status"><span class="status-dot"></span><span title="Seus dados ficam salvos neste navegador">Salvo localmente</span></div><div class="sidebar-version">v0.7.1</div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="page-breadcrumb"><span class="breadcrumb-root">LifeOS</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Treinos</span></div>
+      </div>
+      <div class="topbar-right"><div class="topbar-datetime" id="topbarDatetime"></div></div>
+    </header>
+
+    <div class="content-body">
+      <div class="page-header">
+        <h1 class="page-title">Treinos</h1>
+        <p class="page-subtitle">Registre cada treino com uma nota de 1 a 5 por área. O LifeOS compara as últimas 4 semanas com as 4 anteriores e mostra onde você evoluiu.</p>
+      </div>
+
+      <section class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Treinos nesta semana</div>
+          <div class="stat-value" id="stWeek">0</div>
+          <div class="stat-label" id="stWeekVs" style="margin:0">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Minutos nesta semana</div>
+          <div class="stat-value" id="stMin">0</div>
+          <div class="stat-label" id="stMinVs" style="margin:0">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Últimos 30 dias</div>
+          <div class="stat-value" id="st30">0<small>treinos</small></div>
+          <div class="stat-label" id="st30h" style="margin:0">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Semanas seguidas</div>
+          <div class="stat-value" id="stStreak">0</div>
+          <div class="stat-label" style="margin:0">com pelo menos 1 treino</div>
+        </div>
+      </section>
+
+      <div class="treino-cols">
+        <div>
+          <div class="card">
+            <div class="card-title">Novo treino</div>
+            <div class="form-row" style="margin-bottom:12px">
+              <div class="form-group">
+                <label class="form-label" for="tData">Data</label>
+                <input type="date" class="form-input" id="tData" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tMod">Modalidade</label>
+                <select class="form-select" id="tMod">
+                  <option value="mma">MMA</option>
+                  <option value="boxe">Boxe</option>
+                  <option value="muaythai">Muay Thai</option>
+                  <option value="jiujitsu">Jiu-jitsu</option>
+                  <option value="wrestling">Wrestling</option>
+                  <option value="sparring">Sparring</option>
+                  <option value="condicionamento">Condicionamento</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tMin">Duração (min)</label>
+                <input type="number" class="form-input" id="tMin" min="1" max="600" placeholder="60" />
+              </div>
+            </div>
+
+            <label class="form-label">Como foi em cada área</label>
+            <p class="form-hint">1 = muito ruim, 5 = muito bom. Deixe "—" no que você não treinou.</p>
+            <div class="notas-grid">
+              <div class="form-group"><label class="form-label" for="nTrocacao">Trocação</label><select class="form-select nota" id="nTrocacao" data-area="trocacao"></select></div>
+              <div class="form-group"><label class="form-label" for="nWrestling">Wrestling e quedas</label><select class="form-select nota" id="nWrestling" data-area="wrestling"></select></div>
+              <div class="form-group"><label class="form-label" for="nChao">Chão</label><select class="form-select nota" id="nChao" data-area="chao"></select></div>
+              <div class="form-group"><label class="form-label" for="nGas">Gás (condicionamento)</label><select class="form-select nota" id="nGas" data-area="gas"></select></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="tBom">O que funcionou</label>
+              <textarea class="form-textarea" id="tBom" style="height:56px" placeholder="Ex.: jab entrando, defesa de queda na grade"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tMelhorar">O que melhorar</label>
+              <textarea class="form-textarea" id="tMelhorar" style="height:56px" placeholder="Ex.: guarda baixa depois do cruzado, gás no 3º round"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tVideo">Link do vídeo (opcional)</label>
+              <input type="url" class="form-input" id="tVideo" placeholder="https://..." />
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:6px">
+              <button class="btn btn-primary" id="tSalvar">Salvar treino</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Histórico</div>
+            <div class="hist" id="hist"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">Evolução por área</div>
+            <p class="card-sub">Média das notas: últimas 4 semanas contra as 4 anteriores.</p>
+            <div id="areas"></div>
+            <div class="legend"><span><i></i>últimas 4 semanas</span><span><i class="mark"></i>4 semanas antes</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Minutos por semana</div>
+            <p class="card-sub">Últimas 8 semanas, de segunda a domingo.</p>
+            <div class="weeks" id="weeks"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Pra focar agora</div>
+            <p class="card-sub">O que você anotou pra melhorar nos últimos treinos.</p>
+            <div class="foco-list" id="foco"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const KEY = 'lifeos_treinos';
+  const AREAS = [
+    { id: 'trocacao', nome: 'Trocação' },
+    { id: 'wrestling', nome: 'Wrestling' },
+    { id: 'chao', nome: 'Chão' },
+    { id: 'gas', nome: 'Gás' },
+  ];
+  const MOD = { mma: 'MMA', boxe: 'Boxe', muaythai: 'Muay Thai', jiujitsu: 'Jiu-jitsu', wrestling: 'Wrestling', sparring: 'Sparring', condicionamento: 'Condicionamento' };
+  const DAY = 864e5;
+  const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+  // ── Dados ────────────────────────────────────────────────────
+  function load() {
+    try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch { return []; }
+  }
+  function save(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); return true; }
+    catch { toast('Não foi possível salvar neste navegador.'); return false; }
+  }
+
+  // ── Datas (data guardada como "AAAA-MM-DD") ──────────────────
+  const pad = n => String(n).padStart(2, '0');
+  const toISO = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const fromISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  function weekStart(d) { const x = new Date(d); const dow = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dow); return x; } // segunda
+  const daysAgo = s => Math.round((today() - fromISO(s)) / DAY);
+  const fmtDay = d => pad(d.getDate()) + ' ' + MESES[d.getMonth()];
+  const num = (v, casas) => v.toFixed(casas).replace('.', ',');
+
+  // ── Utilidades de tela ───────────────────────────────────────
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function safeUrl(u) {
+    try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch { return ''; }
+  }
+  function toast(msg) {
+    if (typeof window.showToast === 'function') return window.showToast(msg);
+    alert(msg);
+  }
+  function vs(cur, prev, unidade) {
+    if (!prev && !cur) return '—';
+    const d = cur - prev;
+    if (d === 0) return 'igual à semana passada';
+    return (d > 0 ? '+' : '−') + Math.abs(d) + ' ' + unidade + ' vs semana passada';
+  }
+
+  // ── Formulário ───────────────────────────────────────────────
+  document.querySelectorAll('select.nota').forEach(sel => {
+    sel.innerHTML = '<option value="">—</option>' + [1, 2, 3, 4, 5].map(n => `<option value="${n}">${n}</option>`).join('');
+  });
+  function resetForm() {
+    document.getElementById('tData').value = toISO(today());
+    document.getElementById('tData').max = toISO(today());
+    ['tMin', 'tBom', 'tMelhorar', 'tVideo'].forEach(id => { document.getElementById(id).value = ''; });
+    document.querySelectorAll('select.nota').forEach(sel => { sel.value = ''; });
+  }
+
+  document.getElementById('tSalvar').addEventListener('click', () => {
+    const data = document.getElementById('tData').value;
+    const min = parseInt(document.getElementById('tMin').value, 10);
+    if (!data) { toast('Escolha a data do treino.'); return; }
+    if (!(min > 0)) { toast('Coloque quantos minutos durou.'); document.getElementById('tMin').focus(); return; }
+    const video = document.getElementById('tVideo').value.trim();
+    if (video && !safeUrl(video)) { toast('O link do vídeo precisa começar com https://'); return; }
+    const notas = {};
+    document.querySelectorAll('select.nota').forEach(sel => { if (sel.value) notas[sel.dataset.area] = Number(sel.value); });
+
+    const list = load();
+    list.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      data, modalidade: document.getElementById('tMod').value, minutos: Math.min(600, min), notas,
+      bom: document.getElementById('tBom').value.trim(),
+      melhorar: document.getElementById('tMelhorar').value.trim(),
+      video, criado: Date.now(),
+    });
+    if (!save(list)) return;
+    resetForm();
+    render();
+    toast('Treino salvo!');
+  });
+
+  function remove(id) {
+    if (!confirm('Excluir este treino?')) return;
+    save(load().filter(t => t.id !== id));
+    render();
+  }
+
+  // ── Cálculos ─────────────────────────────────────────────────
+  function mediaArea(list, area, de, ate) { // dias atrás: de (incluso) até ate (excluso)
+    const v = list.filter(t => { const a = daysAgo(t.data); return a >= de && a < ate; })
+                  .map(t => t.notas && t.notas[area]).filter(n => n >= 1 && n <= 5);
+    return v.length ? { media: v.reduce((s, n) => s + n, 0) / v.length, n: v.length } : null;
+  }
+
+  // ── Render ───────────────────────────────────────────────────
+  function render() {
+    const list = load().sort((a, b) => (b.data.localeCompare(a.data)) || (b.criado - a.criado));
+    const ws = weekStart(today());
+    const prevWs = new Date(ws); prevWs.setDate(ws.getDate() - 7);
+    const inWeek = (t, start) => { const d = fromISO(t.data); const end = new Date(start); end.setDate(start.getDate() + 7); return d >= start && d < end; };
+    const thisW = list.filter(t => inWeek(t, ws)), lastW = list.filter(t => inWeek(t, prevWs));
+    const sumMin = arr => arr.reduce((s, t) => s + (t.minutos || 0), 0);
+
+    // Números do topo
+    document.getElementById('stWeek').textContent = thisW.length;
+    document.getElementById('stWeekVs').textContent = vs(thisW.length, lastW.length, Math.abs(thisW.length - lastW.length) === 1 ? 'treino' : 'treinos');
+    document.getElementById('stMin').textContent = sumMin(thisW);
+    document.getElementById('stMinVs').textContent = vs(sumMin(thisW), sumMin(lastW), 'min');
+    const last30 = list.filter(t => daysAgo(t.data) < 30);
+    document.getElementById('st30').innerHTML = last30.length + '<small>treinos</small>';
+    const h = sumMin(last30) / 60;
+    document.getElementById('st30h').textContent = last30.length ? num(h, h < 10 ? 1 : 0) + ' h no total' : '—';
+    // Semanas seguidas com treino; a semana atual sem treino ainda não quebra a sequência
+    let streak = 0;
+    const w = new Date(ws);
+    if (!list.some(t => inWeek(t, w))) w.setDate(w.getDate() - 7);
+    while (streak < 520 && list.some(t => inWeek(t, w))) { streak++; w.setDate(w.getDate() - 7); }
+    document.getElementById('stStreak').textContent = streak;
+
+    // Evolução por área
+    const areasEl = document.getElementById('areas');
+    areasEl.innerHTML = AREAS.map(a => {
+      const cur = mediaArea(list, a.id, 0, 28), prev = mediaArea(list, a.id, 28, 56);
+      if (!cur && !prev) {
+        return `<div class="area-row"><div class="area-name">${a.nome}</div><div class="area-empty" style="grid-column:2/5;font-size:.86rem">Sem notas ainda</div></div>`;
+      }
+      const curW = cur ? (cur.media / 5) * 100 : 0;
+      const prevMark = prev ? `<span class="area-prev" style="left:${(prev.media / 5) * 100}%" title="4 semanas antes: ${num(prev.media, 1)}"></span>` : '';
+      let delta = '<span class="area-delta">novo</span>';
+      if (cur && prev) {
+        const d = cur.media - prev.media;
+        const cls = d >= 0.05 ? 'up' : d <= -0.05 ? 'down' : '';
+        delta = `<span class="area-delta ${cls}">${Math.abs(d) < 0.05 ? '=' : (d > 0 ? '+' : '−') + num(Math.abs(d), 1)}</span>`;
+      } else if (!cur) {
+        delta = '<span class="area-delta">sem treino</span>';
+      }
+      return `<div class="area-row" title="${cur ? cur.n + ' nota(s) nas últimas 4 semanas' : ''}">
+        <div class="area-name">${a.nome}</div>
+        <div class="area-track">${cur ? `<span class="area-fill" style="width:${curW}%"></span>` : ''}${prevMark}</div>
+        <div class="area-val">${cur ? num(cur.media, 1) : '—'}</div>
+        ${delta}
+      </div>`;
+    }).join('');
+
+    // Minutos por semana (8 semanas)
+    const weeks = [];
+    for (let i = 7; i >= 0; i--) { const w = new Date(ws); w.setDate(ws.getDate() - 7 * i); weeks.push({ start: w, min: sumMin(list.filter(t => inWeek(t, w))), current: i === 0 }); }
+    const maxMin = Math.max(60, ...weeks.map(w => w.min));
+    document.getElementById('weeks').innerHTML = weeks.map(w => `
+      <div class="week${w.current ? ' current' : ''}" title="Semana de ${fmtDay(w.start)}: ${w.min} min">
+        <span class="week-num">${w.min || ''}</span>
+        <div class="week-col" style="height:${Math.round((w.min / maxMin) * 92)}px"></div>
+        <span class="week-label">${w.current ? 'esta' : pad(w.start.getDate()) + '/' + pad(w.start.getMonth() + 1)}</span>
+      </div>`).join('');
+
+    // Pra focar
+    const foco = list.filter(t => t.melhorar).slice(0, 4);
+    document.getElementById('foco').innerHTML = foco.length
+      ? foco.map(t => `<div class="foco-item"><small>${fmtDay(fromISO(t.data))} · ${esc(MOD[t.modalidade] || t.modalidade)}</small>${esc(t.melhorar)}</div>`).join('')
+      : '<div class="empty-state-text">Quando você preencher "O que melhorar", aparece aqui.</div>';
+
+    // Histórico
+    const hist = document.getElementById('hist');
+    if (!list.length) {
+      hist.innerHTML = '<div class="empty-state"><div class="empty-state-text">Nenhum treino ainda. Registre o primeiro acima.</div></div>';
+      return;
+    }
+    hist.innerHTML = '';
+    list.slice(0, 60).forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'hist-item';
+      const notas = AREAS.filter(a => t.notas && t.notas[a.id]).map(a => `<span class="nota-chip">${a.nome} ${t.notas[a.id]}</span>`).join('');
+      const url = safeUrl(t.video);
+      div.innerHTML = `
+        <div class="hist-head">
+          <span class="hist-date">${fmtDay(fromISO(t.data))}</span>
+          <span class="badge badge-accent">${esc(MOD[t.modalidade] || t.modalidade)}</span>
+          <span class="hist-min">${t.minutos} min</span>
+          <button class="btn btn-danger btn-sm hist-del" title="Excluir treino" aria-label="Excluir treino">✕</button>
+        </div>
+        ${notas ? `<div class="hist-notas">${notas}</div>` : ''}
+        ${t.bom ? `<div class="hist-text"><b>Funcionou:</b> ${esc(t.bom)}</div>` : ''}
+        ${t.melhorar ? `<div class="hist-text"><b>Melhorar:</b> ${esc(t.melhorar)}</div>` : ''}
+        ${url ? `<div class="hist-text"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver vídeo</a></div>` : ''}`;
+      div.querySelector('.hist-del').addEventListener('click', () => remove(t.id));
+      hist.appendChild(div);
+    });
+  }
+
+  resetForm();
+  render();
+})();
+</script>
+<script src="../js/main.js"></script>
+<script src="../js/pwa.js"></script>
+</body>
+</html>

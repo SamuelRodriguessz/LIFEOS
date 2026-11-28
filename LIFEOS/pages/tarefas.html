@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#111216" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+<title>LifeOS — Tarefas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="../css/style.css" />
+<link rel="stylesheet" href="../css/responsive.css" />
+
+<style>
+  /* Tarefas — lista do dia. Usa os tokens de css/style.css */
+  .wrap{ width:100%; max-width:820px; margin:0 auto; padding:28px 32px 56px; display:flex; flex-direction:column; }
+  .board-header{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  .board-title{ font-size:.86rem; color:var(--text3); margin:0 0 2px; }
+  .board-header h1{ margin:0; font-size:1.6rem; font-weight:600; letter-spacing:-.02em; line-height:1.2; color:var(--text); }
+  .clock{ font-family:var(--font-mono); font-size:1.6rem; font-weight:500; color:var(--text); line-height:1; text-align:right; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .clock-date{ font-family:var(--font-mono); font-size:.8rem; color:var(--text3); text-align:right; margin-top:4px; }
+
+  .notify-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px 10px 14px; margin-bottom:12px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius-lg); font-size:.86rem; color:var(--text2); }
+  .notify-bar button{ height:28px; padding:0 12px; border-radius:var(--radius); background:var(--bg4); border:1px solid var(--border2); color:var(--text); font-size:.86rem; font-weight:500; white-space:nowrap; cursor:pointer; transition:background var(--transition), border-color var(--transition); }
+  .notify-bar button:hover:not(:disabled){ background:var(--bg5); border-color:#3a3c44; }
+  .notify-bar button:disabled{ color:var(--text3); cursor:default; }
+
+  .add-form{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:24px; }
+  .add-form input, .add-form select{ height:34px; background:var(--bg); border:1px solid var(--border2); border-radius:var(--radius); color:var(--text); padding:0 11px; font-size:.93rem; outline:none; transition:border-color var(--transition), box-shadow var(--transition); }
+  .add-form input:focus, .add-form select:focus{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .add-form input::placeholder{ color:var(--text3); }
+  .add-form input[type=text]{ flex:1 1 220px; min-width:0; }
+  .add-form input[type=time]{ width:112px; font-family:var(--font-mono); color-scheme:dark; }
+  .add-form input[type=date]{ width:148px; font-family:var(--font-mono); color-scheme:dark; }
+  .add-form select{ width:112px; cursor:pointer; appearance:none; -webkit-appearance:none; padding-right:28px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237e808a' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 9px center; }
+  .add-form button{ height:34px; padding:0 14px; border-radius:var(--radius); background:var(--accent-strong); color:#fff; font-size:.93rem; font-weight:500; cursor:pointer; transition:background var(--transition); }
+  .add-form button:hover{ background:var(--accent); }
+
+  .section-label{ display:flex; justify-content:space-between; align-items:baseline; margin:0 0 6px; padding:0 2px; font-size:.86rem; font-weight:500; color:var(--text2); }
+  .section-label span:last-child{ font-family:var(--font-mono); font-size:.78rem; font-weight:400; color:var(--text3); }
+  #pendingList, #upcomingList, #doneList{ background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; margin-bottom:20px; }
+
+  .row{ display:flex; align-items:center; gap:12px; min-height:46px; padding:8px 12px; border-bottom:1px solid var(--border); transition:background var(--transition); }
+  .row:last-child{ border-bottom:0; }
+  .row:hover{ background:var(--bg4); }
+  .row.flash{ background:var(--accent-soft); box-shadow:inset 2px 0 0 var(--accent); }
+  .row.done .row-title{ color:var(--text3); text-decoration:line-through; text-decoration-color:var(--border2); }
+  .row.done .row-time{ color:var(--text3); }
+  .row-time{ flex-shrink:0; width:48px; font-family:var(--font-mono); font-size:.86rem; color:var(--text2); font-variant-numeric:tabular-nums; }
+  .row-time.overdue{ color:var(--danger); }
+  .row-main{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .row-title{ font-size:.93rem; font-weight:500; color:var(--text); overflow-wrap:anywhere; }
+  .tag{ display:inline-flex; align-items:center; gap:5px; height:20px; padding:0 7px; border-radius:var(--radius-sm); border:1px solid var(--border2); background:transparent; font-size:.75rem; color:var(--text2); }
+  .tag::before{ content:''; width:6px; height:6px; border-radius:50%; background:var(--text3); }
+  .tag.alta::before{ background:var(--danger); }
+  .tag.media::before{ background:var(--warn); }
+  .tag.baixa::before{ background:var(--text3); }
+
+  .row-actions{ display:contents; }
+  .check-btn{ width:18px; height:18px; padding:0; border-radius:50%; border:1.5px solid var(--border2); background:transparent; cursor:pointer; display:grid; place-items:center; font-size:0; color:transparent; transition:border-color var(--transition), background var(--transition); order:-1; }
+  .check-btn:hover{ border-color:var(--text3); }
+  .row.done .check-btn{ background:var(--accent-strong); border-color:var(--accent-strong); }
+  .row.done .check-btn::after{ content:''; width:10px; height:10px; background:#fff; -webkit-mask:var(--i-check) center/contain no-repeat; mask:var(--i-check) center/contain no-repeat; }
+  .del-btn{ width:26px; height:26px; border-radius:var(--radius-sm); background:none; border:none; color:var(--text3); cursor:pointer; font-size:.86rem; opacity:0; transition:opacity var(--transition), color var(--transition), background var(--transition); }
+  .row:hover .del-btn, .del-btn:focus-visible{ opacity:1; }
+  .del-btn:hover{ color:var(--danger); background:var(--bg5); }
+
+  .gcal-bar{ min-height:46px; }
+  .gcal-bar:empty{ display:none; }
+  .gcal-text{ min-width:0; }
+  .gcal-bar[data-tone="ok"] .gcal-text::before, .gcal-bar[data-tone="busy"] .gcal-text::before, .gcal-bar[data-tone="error"] .gcal-text::before{ content:''; display:inline-block; width:6px; height:6px; margin-right:8px; border-radius:50%; vertical-align:middle; background:var(--ok); }
+  .gcal-bar[data-tone="busy"] .gcal-text::before{ background:var(--accent); animation:gcalPulse 1s ease-in-out infinite; }
+  .gcal-bar[data-tone="error"]{ border-color:rgba(229,99,107,.35); }
+  .gcal-bar[data-tone="error"] .gcal-text{ color:var(--text); }
+  .gcal-bar[data-tone="error"] .gcal-text::before{ background:var(--danger); }
+  @keyframes gcalPulse{ 50%{ opacity:.3; } }
+  .gcal-actions{ display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap; }
+  .gcal-actions button{ height:28px; padding:0 12px; border-radius:var(--radius); background:var(--bg4); border:1px solid var(--border2); color:var(--text); font-size:.86rem; font-weight:500; white-space:nowrap; cursor:pointer; transition:background var(--transition), border-color var(--transition); }
+  .gcal-actions button:hover{ background:var(--bg5); border-color:#3a3c44; }
+  .gcal-actions button.is-primary{ background:var(--accent-strong); border-color:var(--accent-strong); color:#fff; }
+  .gcal-actions button.is-primary:hover{ background:var(--accent); }
+  .tag.agenda::before{ background:var(--accent); }
+  .tag.day{ font-family:var(--font-mono); }
+  .tag.day::before{ display:none; }
+  .gcal-mark{ width:13px; height:13px; flex-shrink:0; background:var(--text3); -webkit-mask:var(--i-calendar) center/contain no-repeat; mask:var(--i-calendar) center/contain no-repeat; }
+  .empty{ padding:18px 14px; font-size:.93rem; color:var(--text3); }
+  .footer-note{ margin-top:4px; font-size:.8rem; color:var(--text3); line-height:1.55; max-width:68ch; }
+
+  @media (max-width:900px){ .wrap{ padding:24px 20px 48px; } }
+  @media (max-width:640px){
+    .wrap{ padding:20px 16px 40px; }
+    .notify-bar{ flex-direction:column; align-items:flex-start; }
+    .add-form input[type=time], .add-form input[type=date], .add-form select{ flex:1 1 100px; width:auto; }
+    .add-form button{ flex:1 1 100%; }
+    .del-btn{ opacity:1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="os-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-mark">⬡</span>
+      <span class="logo-text">LifeOS</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item" data-label="Dashboard">
+        <span class="nav-icon">◈</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a href="tarefas.html" class="nav-item active" data-label="Tarefas">
+        <span class="nav-icon">◻</span>
+        <span class="nav-label">Tarefas</span>
+      </a>
+      <a href="metas.html" class="nav-item" data-label="Metas">
+        <span class="nav-icon">◎</span>
+        <span class="nav-label">Metas</span>
+      </a>
+      <a href="treinos.html" class="nav-item" data-label="Treinos">
+        <span class="nav-icon">△</span>
+        <span class="nav-label">Treinos</span>
+      </a>
+      <a href="carreira.html" class="nav-item" data-label="Carreira">
+        <span class="nav-icon">◇</span>
+        <span class="nav-label">Carreira</span>
+      </a>
+      <a href="ingles.html" class="nav-item" data-label="Inglês">
+        <span class="nav-icon">◉</span>
+        <span class="nav-label">Inglês</span>
+      </a>
+      <a href="audiolivros.html" class="nav-item" data-label="Audiolivros">
+        <span class="nav-icon">○</span>
+        <span class="nav-label">Audiolivros</span>
+      </a>
+      <a href="perfil.html" class="nav-item" data-label="Perfil">
+        <span class="nav-icon">◐</span>
+        <span class="nav-label">Perfil</span>
+      </a>
+      <a href="guia.html" class="nav-item" data-label="Guia">
+        <span class="nav-icon">✦</span>
+        <span class="nav-label">Guia</span>
+      </a>
+    </nav>
+
+
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <span class="status-dot"></span>
+        <span title="Seus dados ficam salvos neste navegador">Salvo localmente</span>
+      </div>
+      <div class="sidebar-version">v0.7.1</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="page-breadcrumb">
+          <span class="breadcrumb-root">LifeOS</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current">Tarefas</span>
+        </div>
+      </div>
+      <div class="topbar-right"><div class="topbar-datetime" id="topbarDatetime"></div></div>
+    </header>
+
+    <div class="wrap">
+
+      <div class="board-header">
+        <div>
+          <p class="board-title">Painel do dia</p>
+          <h1>Suas tarefas</h1>
+        </div>
+        <div>
+          <div class="clock" id="clock">--:--</div>
+          <div class="clock-date" id="clockDate"></div>
+        </div>
+      </div>
+
+      <div class="notify-bar">
+        <span id="notifyStatus">Ative as notificações pra receber um aviso na hora certa de cada tarefa.</span>
+        <button id="notifyBtn">Ativar notificações</button>
+      </div>
+
+      <div class="notify-bar gcal-bar" id="gcalBar" role="status" aria-live="polite"></div>
+
+      <form class="add-form" id="addForm">
+        <input type="text" id="inputTitle" placeholder="Nome da tarefa" required>
+        <input type="time" id="inputTime" required>
+        <input type="date" id="inputDate" required title="Dia da tarefa">
+        <select id="inputPriority">
+          <option value="alta">Alta</option>
+          <option value="media" selected>Média</option>
+          <option value="baixa">Baixa</option>
+        </select>
+        <button type="submit">Adicionar</button>
+      </form>
+
+      <div class="section-label"><span>Pendentes</span><span id="pendingCount"></span></div>
+      <div id="pendingList"></div>
+
+      <div class="section-label"><span>Próximos dias</span><span id="upcomingCount"></span></div>
+      <div id="upcomingList"></div>
+
+      <div class="section-label"><span>Concluídas hoje</span><span id="doneCount"></span></div>
+      <div id="doneList"></div>
+
+      <p class="footer-note">As notificações só disparam com esta aba aberta no navegador — se você fechar a aba, o aviso não toca. Suas tarefas ficam salvas neste dispositivo e continuam aqui na próxima vez que abrir o painel.</p>
+    </div>
+  </main>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'lifeos_tasks';
+let tasks = [];
+let notifiedIds = new Set();
+
+function pad(n){ return n.toString().padStart(2,'0'); }
+
+const DAY_NAMES = ['dom','seg','ter','qua','qui','sex','sáb'];
+const MONTH_NAMES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+function dayLabel(d){
+  return DAY_NAMES[d.getDay()]+', '+d.getDate()+' '+MONTH_NAMES[d.getMonth()];
+}
+
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent = pad(now.getHours())+':'+pad(now.getMinutes());
+  document.getElementById('clockDate').textContent = dayLabel(now);
+}
+
+// ── Datas das tarefas ──────────────────────────────────────────
+// A data fica salva como em new Date().toDateString() ("Sat Nov 28 2026"),
+// o mesmo formato usado pelo Dashboard e pela sincronização com o Google.
+function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function today(){ return startOfDay(new Date()); }
+function taskDay(t){
+  if(!t.date) return today(); // tarefas antigas sem data contam como de hoje
+  const d = new Date(t.date);
+  return isNaN(d) ? today() : startOfDay(d);
+}
+function dayDiff(t){ return Math.round((taskDay(t) - today()) / 864e5); } // 0 = hoje, 1 = amanhã, -1 = ontem
+function toInputDate(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function fromInputDate(v){ const [y,m,d] = v.split('-').map(Number); return new Date(y, m-1, d); }
+function byDayThenTime(a,b){ return (taskDay(a) - taskDay(b)) || (timeToMinutes(a.time) - timeToMinutes(b.time)); }
+
+function resetDateInput(){
+  const input = document.getElementById('inputDate');
+  input.value = toInputDate(today());
+  input.min = toInputDate(today());
+}
+updateClock();
+setInterval(updateClock, 1000*10);
+
+function loadTasks(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    tasks = (raw ? JSON.parse(raw) : []).map(t => ({ ...t, title: t.title || t.text || "", priority: t.priority || "media" }));
+  }catch(e){
+    console.error('Erro ao carregar tarefas', e);
+    tasks = [];
+  }
+  render();
+}
+
+function saveTasks(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }catch(e){
+    console.error('Erro ao salvar', e);
+  }
+}
+
+function uid(){
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
+
+function timeToMinutes(t){
+  if(!t) return 24*60; // tarefas sem horário (ex.: criadas no Dashboard) vão para o fim
+  const [h,m] = t.split(":").map(Number);
+  return h*60+m;
+}
+
+function nowMinutes(){
+  const now = new Date();
+  return now.getHours()*60+now.getMinutes();
+}
+
+function render(){
+  const pendingList = document.getElementById('pendingList');
+  const upcomingList = document.getElementById('upcomingList');
+  const doneList = document.getElementById('doneList');
+  pendingList.innerHTML = '';
+  upcomingList.innerHTML = '';
+  doneList.innerHTML = '';
+
+  // Pendentes: hoje + as que ficaram de dias anteriores (atrasadas)
+  const pending = tasks.filter(t=>!t.done && dayDiff(t) <= 0).sort(byDayThenTime);
+  const upcoming = tasks.filter(t=>!t.done && dayDiff(t) > 0).sort(byDayThenTime);
+  const done = tasks.filter(t=>t.done && dayDiff(t) === 0).sort(byDayThenTime);
+
+  document.getElementById('pendingCount').textContent = pending.length ? pending.length+' tarefa(s)' : '';
+  document.getElementById('upcomingCount').textContent = upcoming.length ? upcoming.length+' tarefa(s)' : '';
+  document.getElementById('doneCount').textContent = done.length ? done.length+' tarefa(s)' : '';
+
+  if(pending.length === 0){
+    pendingList.innerHTML = '<div class="empty">Nenhuma tarefa pendente. Adicione uma acima.</div>';
+  } else {
+    pending.forEach(t => pendingList.appendChild(renderRow(t)));
+  }
+
+  if(upcoming.length === 0){
+    upcomingList.innerHTML = '<div class="empty">Nada marcado para os próximos dias. Escolha outra data ao adicionar.</div>';
+  } else {
+    upcoming.forEach(t => upcomingList.appendChild(renderRow(t)));
+  }
+
+  if(done.length === 0){
+    doneList.innerHTML = '<div class="empty">Nada concluído ainda.</div>';
+  } else {
+    done.forEach(t => doneList.appendChild(renderRow(t)));
+  }
+}
+
+function renderRow(t){
+  const row = document.createElement('div');
+  row.className = 'row' + (t.done ? ' done' : '') + (t._flash ? ' flash' : '');
+  row.dataset.id = t.id;
+
+  const diff = dayDiff(t);
+  const overdue = !t.done && (diff < 0 || (diff === 0 && timeToMinutes(t.time) < nowMinutes()));
+  const dayTag = diff === 0 ? '' : diff === 1 ? 'amanhã' : dayLabel(taskDay(t));
+
+  row.innerHTML = `
+    <div class="row-time${overdue ? ' overdue' : ''}">${t.time || "—"}</div>
+    <div class="row-main">
+      <div class="row-title">${escapeHtml(t.title)}</div>
+      ${dayTag ? `<span class="tag day">${dayTag}</span>` : ''}
+      ${t.source === 'gcal'
+        ? '<span class="tag agenda" title="Compromisso da Google Agenda">Agenda</span>'
+        : `<span class="tag ${t.priority}">${t.priority === 'alta' ? 'Alta' : t.priority === 'media' ? 'Média' : 'Baixa'}</span>`}
+      ${t.gcalEventId && t.source !== 'gcal' ? '<span class="gcal-mark" title="Sincronizada com a Google Agenda" aria-label="Sincronizada com a Google Agenda"></span>' : ''}
+    </div>
+    <div class="row-actions">
+      <button class="check-btn" title="Marcar como concluída">${t.done ? '✓' : ''}</button>
+      <button class="del-btn" title="Excluir">✕</button>
+    </div>
+  `;
+
+  row.querySelector('.check-btn').addEventListener('click', () => toggleDone(t.id));
+  row.querySelector('.del-btn').addEventListener('click', () => deleteTask(t.id));
+
+  return row;
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function toggleDone(id){
+  tasks = tasks.map(t => t.id === id ? {...t, done: !t.done} : t);
+  saveTasks();
+  render();
+}
+
+function deleteTask(id){
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks();
+  render();
+}
+
+document.getElementById('addForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const title = document.getElementById('inputTitle').value.trim();
+  const time = document.getElementById('inputTime').value;
+  const priority = document.getElementById('inputPriority').value;
+  const dateValue = document.getElementById('inputDate').value;
+  if(!title || !time) return;
+  const date = (dateValue ? fromInputDate(dateValue) : today()).toDateString();
+
+  tasks.push({ id: uid(), title, text: title, time, priority, done: false, date });
+  saveTasks();
+  render();
+
+  document.getElementById('inputTitle').value = '';
+  document.getElementById('inputTime').value = '';
+  document.getElementById('inputPriority').value = 'media';
+  resetDateInput();
+  document.getElementById('inputTitle').focus();
+});
+
+// Notificações
+const notifyBtn = document.getElementById('notifyBtn');
+const notifyStatus = document.getElementById('notifyStatus');
+
+function refreshNotifyUI(){
+  if(!('Notification' in window)){
+    notifyStatus.textContent = 'Seu navegador não suporta notificações. Deixe a aba aberta pra ver os avisos na tela.';
+    notifyBtn.style.display = 'none';
+    return;
+  }
+  if(Notification.permission === 'granted'){
+    notifyStatus.textContent = 'Notificações ativadas. Mantenha esta aba aberta para recebê-las.';
+    notifyBtn.textContent = 'Ativado';
+    notifyBtn.disabled = true;
+  } else if(Notification.permission === 'denied'){
+    notifyStatus.textContent = 'Notificações bloqueadas no navegador. Você ainda verá os avisos destacados aqui na tela.';
+    notifyBtn.textContent = 'Bloqueado';
+    notifyBtn.disabled = true;
+  } else {
+    notifyStatus.textContent = 'Ative as notificações pra receber um aviso na hora certa de cada tarefa.';
+    notifyBtn.textContent = 'Ativar notificações';
+    notifyBtn.disabled = false;
+  }
+}
+
+notifyBtn.addEventListener('click', async () => {
+  if(!('Notification' in window)) return;
+  await Notification.requestPermission();
+  refreshNotifyUI();
+});
+
+refreshNotifyUI();
+
+function checkDueTasks(){
+  const nm = nowMinutes();
+  tasks.forEach(t => {
+    if(t.done) return;
+    if(dayDiff(t) !== 0) return; // só avisa as tarefas de hoje
+    if(notifiedIds.has(t.id)) return;
+    const tm = timeToMinutes(t.time);
+    if(nm >= tm && nm <= tm + 2){
+      notifiedIds.add(t.id);
+      flashRow(t.id);
+      if('Notification' in window && Notification.permission === 'granted'){
+        new Notification('Hora da tarefa', {
+          body: t.title + ' (' + t.time + ')',
+          tag: t.id
+        });
+      }
+    }
+  });
+}
+
+function flashRow(id){
+  const el = document.querySelector('.row[data-id="'+id+'"]');
+  if(el){
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 4000);
+  }
+}
+
+setInterval(checkDueTasks, 20000);
+checkDueTasks();
+
+// Virou o dia com a página aberta: a data padrão e as listas se atualizam
+let renderedDay = today().getTime();
+setInterval(() => {
+  if(today().getTime() !== renderedDay){
+    renderedDay = today().getTime();
+    resetDateInput();
+    render();
+  }
+}, 60000);
+
+resetDateInput();
+loadTasks();
+</script>
+<script src="../js/main.js"></script>
+<script src="../js/gcal-config.js"></script>
+<script src="../js/gcal.js"></script>
+<script src="../js/notificacoes.js"></script>
+<script src="../js/pwa.js"></script>
+</body>
+</html>

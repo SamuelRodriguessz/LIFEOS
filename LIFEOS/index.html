@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#111216" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <title>LifeOS — Seu Sistema Pessoal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="os-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-mark">⬡</span>
+        <span class="logo-text">LifeOS</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item active" data-label="Dashboard">
+          <span class="nav-icon">◈</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="pages/tarefas.html" class="nav-item" data-label="Tarefas">
+          <span class="nav-icon">◻</span>
+          <span class="nav-label">Tarefas</span>
+        </a>
+        <a href="pages/metas.html" class="nav-item" data-label="Metas">
+          <span class="nav-icon">◎</span>
+          <span class="nav-label">Metas</span>
+        </a>
+        <a href="pages/treinos.html" class="nav-item" data-label="Treinos">
+          <span class="nav-icon">△</span>
+          <span class="nav-label">Treinos</span>
+        </a>
+        <a href="pages/carreira.html" class="nav-item" data-label="Carreira">
+          <span class="nav-icon">◇</span>
+          <span class="nav-label">Carreira</span>
+        </a>
+        <a href="pages/ingles.html" class="nav-item" data-label="Inglês">
+          <span class="nav-icon">◉</span>
+          <span class="nav-label">Inglês</span>
+        </a>
+        <a href="pages/audiolivros.html" class="nav-item" data-label="Audiolivros">
+          <span class="nav-icon">○</span>
+          <span class="nav-label">Audiolivros</span>
+        </a>
+        <a href="pages/perfil.html" class="nav-item" data-label="Perfil">
+          <span class="nav-icon">◐</span>
+          <span class="nav-label">Perfil</span>
+        </a>
+        <a href="pages/guia.html" class="nav-item" data-label="Guia">
+          <span class="nav-icon">✦</span>
+          <span class="nav-label">Guia</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="status-dot"></span>
+          <span title="Seus dados ficam salvos neste navegador">Salvo localmente</span>
+        </div>
+        <div class="sidebar-version">v0.7.1</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle">☰</button>
+          <div class="page-breadcrumb"><span class="breadcrumb-root">LifeOS</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Dashboard</span></div>
+        </div>
+        <div class="topbar-right"><div class="topbar-datetime" id="topbarDatetime"></div></div>
+      </header>
+
+      <!-- Dashboard Body -->
+      <div class="content-body">
+
+        <!-- Hero greeting -->
+        <section class="dash-hero">
+          <div class="hero-text">
+            <p class="hero-sub" id="heroDate">Bem-vindo de volta</p>
+            <h1 class="hero-title" id="heroGreeting">Bom dia</h1>
+            <p class="hero-desc">Você tem <strong id="taskCount">0</strong> tarefas pendentes hoje.</p>
+          </div>
+          <div class="hero-quote">
+            <span class="quote-mark">"</span>
+            <p id="dailyQuote">A disciplina é a ponte entre metas e realizações.</p>
+          </div>
+        </section>
+
+        <!-- Primeiros passos (some quando tudo estiver feito ou ao ocultar) -->
+        <section class="onboard" id="onboarding" hidden>
+          <div class="onboard-head">
+            <div>
+              <h2 class="onboard-title">Primeiros passos</h2>
+              <p class="onboard-sub">Não sabe por onde começar? Siga estes 5 passos. <span id="onboardCount">0/5</span></p>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="onboardHide">Ocultar</button>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="onboardFill" style="width:0%"></div></div>
+          <ol class="onboard-steps" id="onboardSteps"></ol>
+        </section>
+
+        <!-- Stats row -->
+        <section class="stats-row">
+          <div class="stat-card" id="statTarefas">
+            <div class="stat-label">Tarefas hoje</div>
+            <div class="stat-value" id="statTarefasVal">0</div>
+            <div class="stat-bar"><div class="stat-fill" id="statTarefasFill" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card" id="statMetas">
+            <div class="stat-label">Metas ativas</div>
+            <div class="stat-value" id="statMetasVal">0</div>
+            <div class="stat-bar"><div class="stat-fill accent2" id="statMetasFill" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card" id="statCarreira">
+            <div class="stat-label">Candidaturas</div>
+            <div class="stat-value" id="statCarreiraVal">0</div>
+            <div class="stat-bar"><div class="stat-fill accent3" id="statCarreiraFill" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card" id="statIngles">
+            <div class="stat-label">Streak Inglês</div>
+            <div class="stat-value" id="statInglesVal">0<small>d</small></div>
+            <div class="stat-bar"><div class="stat-fill accent4" id="statInglesFill" style="width:0%"></div></div>
+          </div>
+        </section>
+
+        <!-- Two columns -->
+        <div class="dash-cols">
+
+          <!-- Left: Tarefas de hoje -->
+          <section class="dash-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Tarefas de hoje</h2>
+              <a href="pages/tarefas.html" class="panel-link">Ver todas →</a>
+            </div>
+            <div class="task-quick-add">
+              <input type="text" id="quickTaskInput" placeholder="Nova tarefa para hoje" />
+              <button onclick="quickAddTask()">Adicionar</button>
+            </div>
+            <ul class="task-list" id="dashTaskList">
+              <li class="task-empty">Nenhuma tarefa. Adicione uma acima!</li>
+            </ul>
+          </section>
+
+          <!-- Right: Widgets -->
+          <div class="dash-widgets">
+
+            <!-- Foco do dia -->
+            <div class="widget widget-focus">
+              <div class="widget-header">
+                <span class="widget-icon">◎</span>
+                <span class="widget-title">Foco do dia</span>
+              </div>
+              <textarea id="focusDayInput" placeholder="Qual é a sua prioridade número 1 hoje?" maxlength="160"></textarea>
+              <button class="widget-save-btn" onclick="saveFocus()">Salvar</button>
+            </div>
+
+            <!-- Progresso semanal -->
+            <div class="widget widget-progress">
+              <div class="widget-header">
+                <span class="widget-icon">◈</span>
+                <span class="widget-title">Semana</span>
+              </div>
+              <div class="week-bars" id="weekBars"></div>
+            </div>
+
+            <!-- Notificações rápidas -->
+            <div class="widget widget-notifs">
+              <div class="widget-header">
+                <span class="widget-icon">◐</span>
+                <span class="widget-title">Notificações</span>
+              </div>
+              <ul class="notif-list" id="dashNotifList">
+                <li class="notif-item info">Sistema iniciado com sucesso.</li>
+                <li class="notif-item warn" id="profileNotice"><a href="pages/perfil.html" style="color:inherit">Complete seu perfil para personalizar →</a></li>
+                <li class="notif-item tip">Dica: use o Foco do Dia para priorizar!</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  
+
+  <script src="js/dashboard.js"></script>
+  <script src="js/notificacoes.js"></script>
+  <script src="js/gcal-config.js"></script>
+  <script src="js/gcal.js"></script>
+
+<script src="js/pwa.js"></script>
+</body>
+</html>

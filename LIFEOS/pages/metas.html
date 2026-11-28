@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#111216" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <title>LifeOS — Metas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    /* Metas — grade de itens com progresso */
+    .metas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .meta-card { display: flex; flex-direction: column; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px 16px; transition: border-color var(--transition); }
+    .meta-card:hover { border-color: var(--border2); }
+    .meta-card.concluida .meta-title { color: var(--text2); }
+    .meta-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .meta-header > div:first-child { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+    .meta-title { font-size: 1rem; font-weight: 600; letter-spacing: -.01em; color: var(--text); overflow-wrap: anywhere; }
+    .meta-header .badge { margin-top: 0 !important; }
+    .meta-actions { display: flex; gap: 4px; opacity: 0; transition: opacity var(--transition); }
+    .meta-card:hover .meta-actions, .meta-actions:focus-within { opacity: 1; }
+    .meta-desc { font-size: .9rem; color: var(--text2); line-height: 1.5; margin-bottom: 12px; }
+    .meta-progress-label { display: flex; justify-content: space-between; margin-top: auto; padding-top: 8px; font-size: .8rem; color: var(--text3); }
+    .meta-progress-label span:last-child { font-family: var(--font-mono); color: var(--text); font-variant-numeric: tabular-nums; }
+    .meta-card .progress-bar { margin-top: 6px; }
+    .meta-card.concluida .progress-fill { background: var(--ok); }
+    .meta-deadline { margin-top: 10px; font-family: var(--font-mono); font-size: .78rem; color: var(--text3); }
+    .meta-update-row { display: flex; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .meta-update-row input { flex: 1; min-width: 0; height: 26px; padding: 0 9px; background: var(--bg); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font-mono); font-size: .86rem; outline: none; transition: border-color var(--transition), box-shadow var(--transition); }
+    .meta-update-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    /* Filtro: controle segmentado */
+    .tipo-tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; align-self: flex-start; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); }
+    .tipo-tab { height: 26px; padding: 0 12px; border-radius: var(--radius-sm); font-size: .86rem; font-weight: 500; color: var(--text2); cursor: pointer; transition: background var(--transition), color var(--transition); }
+    .tipo-tab:hover { color: var(--text); }
+    .tipo-tab.active { background: var(--bg5); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,.04) inset; }
+  </style>
+</head>
+<body>
+<div class="os-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><span class="logo-mark">⬡</span><span class="logo-text">LifeOS</span></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><span class="nav-icon">◈</span><span class="nav-label">Dashboard</span></a>
+      <a href="tarefas.html" class="nav-item"><span class="nav-icon">◻</span><span class="nav-label">Tarefas</span></a>
+      <a href="metas.html" class="nav-item active"><span class="nav-icon">◎</span><span class="nav-label">Metas</span></a>
+      <a href="treinos.html" class="nav-item"><span class="nav-icon">△</span><span class="nav-label">Treinos</span></a>
+      <a href="carreira.html" class="nav-item"><span class="nav-icon">◇</span><span class="nav-label">Carreira</span></a>
+      <a href="ingles.html" class="nav-item"><span class="nav-icon">◉</span><span class="nav-label">Inglês</span></a>
+      <a href="audiolivros.html" class="nav-item"><span class="nav-icon">○</span><span class="nav-label">Audiolivros</span></a>
+      <a href="perfil.html" class="nav-item"><span class="nav-icon">◐</span><span class="nav-label">Perfil</span></a>
+      <a href="guia.html" class="nav-item"><span class="nav-icon">✦</span><span class="nav-label">Guia</span></a>
+    </nav>
+    <div class="sidebar-footer"><div class="system-status"><span class="status-dot"></span><span title="Seus dados ficam salvos neste navegador">Salvo localmente</span></div><div class="sidebar-version">v0.7.1</div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="page-breadcrumb"><span class="breadcrumb-root">LifeOS</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Metas</span></div>
+      </div>
+      <div class="topbar-right"><div class="topbar-datetime" id="topbarDatetime"></div></div>
+    </header>
+
+    <div class="content-body">
+      <div class="page-header">
+        <h1 class="page-title">Metas</h1>
+        <p class="page-subtitle">Defina e acompanhe suas metas de curto e longo prazo.</p>
+      </div>
+
+      <!-- Add form -->
+      <div class="card" style="margin-bottom:8px">
+        <div class="card-title"><span class="card-title-icon">+</span> Nova Meta</div>
+        <div class="form-group">
+          <label class="form-label">Título da meta</label>
+          <input type="text" class="form-input" id="metaTitle" placeholder="Ex: Aprender inglês B2" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <textarea class="form-textarea" id="metaDesc" placeholder="Detalhe sua meta..." style="height:60px"></textarea>
+        </div>
+        <div class="add-form-row" style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0">
+            <label class="form-label">Tipo</label>
+            <select class="form-select" id="metaTipo">
+              <option value="longo">Longo prazo</option>
+              <option value="curto">Curto prazo</option>
+              <option value="habito">Hábito</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0">
+            <label class="form-label">Prazo</label>
+            <input type="date" class="form-input" id="metaDeadline" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px">
+          <button class="btn btn-primary" onclick="addMeta()">Criar Meta</button>
+        </div>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="tipo-tabs">
+        <button class="tipo-tab active" onclick="setMetaFilter('todas', this)">Todas</button>
+        <button class="tipo-tab" onclick="setMetaFilter('longo', this)">Longo prazo</button>
+        <button class="tipo-tab" onclick="setMetaFilter('curto', this)">Curto prazo</button>
+        <button class="tipo-tab" onclick="setMetaFilter('habito', this)">Hábito</button>
+        <button class="tipo-tab" onclick="setMetaFilter('concluida', this)">Concluídas</button>
+      </div>
+
+      <!-- Metas grid -->
+      <div class="metas-grid" id="metasGrid"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+  let metaFilter = 'todas';
+  function getMetas() { return JSON.parse(localStorage.getItem('lifeos_metas') || '[]'); }
+  function saveMetas(m) { localStorage.setItem('lifeos_metas', JSON.stringify(m)); }
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function showToast(msg) {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const dt = document.getElementById('topbarDatetime');
+    if (dt) dt.textContent = new Date().toLocaleString('pt-BR', { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    const overlay = document.createElement('div'); overlay.className = 'sidebar-overlay'; document.body.appendChild(overlay);
+    const toggle = document.getElementById('menuToggle'), sidebar = document.querySelector('.sidebar');
+    if (toggle && sidebar) {
+      toggle.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); });
+      overlay.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); });
+    }
+    renderMetas();
+  });
+
+  function addMeta() {
+    const title = document.getElementById('metaTitle').value.trim();
+    if (!title) { showToast('Digite um título!'); return; }
+    const metas = getMetas();
+    metas.push({
+      id: Date.now().toString(),
+      title,
+      desc: document.getElementById('metaDesc').value.trim(),
+      tipo: document.getElementById('metaTipo').value,
+      deadline: document.getElementById('metaDeadline').value,
+      progress: 0,
+      status: 'ativa',
+      created: Date.now(),
+    });
+    saveMetas(metas);
+    document.getElementById('metaTitle').value = '';
+    document.getElementById('metaDesc').value = '';
+    renderMetas();
+    showToast('Meta criada!');
+  }
+
+  function setMetaFilter(f, btn) {
+    metaFilter = f;
+    document.querySelectorAll('.tipo-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMetas();
+  }
+
+  function updateProgress(id, val) {
+    const metas = getMetas();
+    const m = metas.find(m => m.id === id);
+    if (!m) return;
+    m.progress = Math.min(100, Math.max(0, parseInt(val) || 0));
+    if (m.progress === 100) m.status = 'concluida';
+    saveMetas(metas);
+    renderMetas();
+    showToast('Progresso atualizado!');
+  }
+
+  function deleteMeta(id) {
+    if (!confirm('Excluir esta meta?')) return;
+    saveMetas(getMetas().filter(m => m.id !== id));
+    renderMetas();
+    showToast('Meta excluída.');
+  }
+
+  function renderMetas() {
+    const grid = document.getElementById('metasGrid');
+    if (!grid) return;
+    let metas = getMetas();
+    if (metaFilter === 'concluida') metas = metas.filter(m => m.status === 'concluida');
+    else if (metaFilter !== 'todas') metas = metas.filter(m => m.tipo === metaFilter && m.status !== 'concluida');
+    else metas = metas.filter(m => m.status !== 'concluida');
+
+    if (metas.length === 0) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">◎</div><div class="empty-state-text">Nenhuma meta aqui. Crie uma acima!</div></div>';
+      return;
+    }
+    grid.innerHTML = '';
+    metas.sort((a,b) => b.created - a.created).forEach(meta => {
+      const div = document.createElement('div');
+      div.className = `meta-card ${meta.tipo} ${meta.status === 'concluida' ? 'concluida' : ''}`;
+      const tipoLabel = { longo:'Longo prazo', curto:'Curto prazo', habito:'Hábito' }[meta.tipo] || meta.tipo;
+      const deadlineText = meta.deadline ? `Prazo: ${new Date(meta.deadline + 'T12:00:00').toLocaleDateString('pt-BR')}` : '';
+      div.innerHTML = `
+        <div class="meta-header">
+          <div>
+            <div class="meta-title">${escHtml(meta.title)}</div>
+            <span class="badge badge-accent" style="margin-top:4px">${tipoLabel}</span>
+          </div>
+          <div class="meta-actions">
+            <button class="btn btn-danger btn-sm" onclick="deleteMeta('${meta.id}')">✕</button>
+          </div>
+        </div>
+        ${meta.desc ? `<div class="meta-desc">${escHtml(meta.desc)}</div>` : ''}
+        <div class="meta-progress-label">
+          <span>Progresso</span>
+          <span>${meta.progress}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${meta.progress}%"></div></div>
+        ${deadlineText ? `<div class="meta-deadline">${deadlineText}</div>` : ''}
+        <div class="meta-update-row">
+          <input type="number" min="0" max="100" placeholder="% atual" id="prog_${meta.id}" value="${meta.progress}" />
+          <button class="btn btn-ghost btn-sm" onclick="updateProgress('${meta.id}', document.getElementById('prog_${meta.id}').value)">Atualizar</button>
+        </div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+</script>
+<script src="../js/pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#111216" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LifeOS" />
+  <title>LifeOS — Guia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    /* Guia — rotina, mapa das páginas e sugestões */
+    .routine { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 -18px -18px; border-top: 1px solid var(--border); }
+    .routine-step { padding: 14px 18px 16px; min-width: 0; }
+    .routine-step + .routine-step { border-left: 1px solid var(--border); }
+    .routine-when { font-family: var(--font-mono); font-size: .75rem; color: var(--text3); margin-bottom: 6px; }
+    .routine-title { font-size: .93rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .routine-text { font-size: .86rem; color: var(--text2); line-height: 1.5; }
+    .routine-text strong { color: var(--text); font-weight: 500; }
+
+    .pages-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 -18px -18px; border-top: 1px solid var(--border); }
+    .page-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 18px 16px; border-bottom: 1px solid var(--border); transition: background var(--transition); }
+    .page-card:not(:nth-child(3n+1)) { border-left: 1px solid var(--border); }
+    .page-card:nth-last-child(-n+3) { border-bottom: 0; }
+    .page-card:hover { background: var(--bg4); }
+    .page-card-head { display: flex; align-items: center; gap: 8px; }
+    .page-card-icon { width: 16px; height: 16px; font-size: 0; color: var(--text3); background: currentColor; -webkit-mask: var(--icon) center/contain no-repeat; mask: var(--icon) center/contain no-repeat; }
+    .page-card:hover .page-card-icon { color: var(--accent); }
+    .page-card[href*="perfil"] .page-card-icon { --icon: var(--i-profile); }
+    .page-card[href*="metas"] .page-card-icon { --icon: var(--i-goals); }
+    .page-card[href*="tarefas"] .page-card-icon { --icon: var(--i-tasks); }
+    .page-card[href*="carreira"] .page-card-icon { --icon: var(--i-career); }
+    .page-card[href*="ingles"] .page-card-icon { --icon: var(--i-english); }
+    .page-card[href*="audiolivros"] .page-card-icon { --icon: var(--i-audio); }
+    .page-card-name { font-size: .93rem; font-weight: 600; color: var(--text); }
+    .page-card-text { flex: 1; font-size: .86rem; color: var(--text2); line-height: 1.5; }
+    .page-card-text strong { color: var(--text); font-weight: 500; }
+    .page-card-ex { font-family: var(--font-mono); font-size: .75rem; color: var(--text3); line-height: 1.5; }
+
+    .suggest-tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; margin-bottom: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+    .suggest-tab { height: 26px; padding: 0 12px; border-radius: var(--radius-sm); font-size: .86rem; font-weight: 500; color: var(--text2); transition: background var(--transition), color var(--transition); }
+    .suggest-tab:hover { color: var(--text); }
+    .suggest-tab.active { background: var(--bg5); color: var(--text); }
+
+    .suggest-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .suggest-heading { font-size: .86rem; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+    .suggest-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+    .suggest-item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 2px; border-bottom: 1px solid var(--border); }
+    .suggest-body { flex: 1; min-width: 0; }
+    .suggest-title { font-size: .93rem; font-weight: 500; color: var(--text); }
+    .suggest-meta { font-family: var(--font-mono); font-size: .75rem; color: var(--text3); margin-top: 1px; }
+    .suggest-item .btn { flex-shrink: 0; }
+    .suggest-item.added .suggest-title { color: var(--text2); }
+    .suggest-item.added .btn { pointer-events: none; color: var(--ok); }
+
+    @media (max-width: 1000px) {
+      .routine { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .routine-step:nth-child(3) { border-left: 0; }
+      .routine-step:nth-child(n+3) { border-top: 1px solid var(--border); }
+      .pages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .page-card:not(:nth-child(3n+1)) { border-left: 0; }
+      .page-card:nth-child(even) { border-left: 1px solid var(--border); }
+      .page-card:nth-last-child(-n+3) { border-bottom: 1px solid var(--border); }
+      .page-card:nth-last-child(-n+2) { border-bottom: 0; }
+    }
+    @media (max-width: 640px) {
+      .routine, .pages-grid, .suggest-cols { grid-template-columns: minmax(0, 1fr); }
+      .routine { margin: 0 -16px -16px; } .pages-grid { margin: 0 -16px -16px; }
+      .routine-step + .routine-step { border-left: 0; border-top: 1px solid var(--border); }
+      .page-card:nth-child(even) { border-left: 0; }
+      .page-card:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
+      .page-card:last-child { border-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="os-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><span class="logo-mark">⬡</span><span class="logo-text">LifeOS</span></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><span class="nav-icon">◈</span><span class="nav-label">Dashboard</span></a>
+      <a href="tarefas.html" class="nav-item"><span class="nav-icon">◻</span><span class="nav-label">Tarefas</span></a>
+      <a href="metas.html" class="nav-item"><span class="nav-icon">◎</span><span class="nav-label">Metas</span></a>
+      <a href="treinos.html" class="nav-item"><span class="nav-icon">△</span><span class="nav-label">Treinos</span></a>
+      <a href="carreira.html" class="nav-item"><span class="nav-icon">◇</span><span class="nav-label">Carreira</span></a>
+      <a href="ingles.html" class="nav-item"><span class="nav-icon">◉</span><span class="nav-label">Inglês</span></a>
+      <a href="audiolivros.html" class="nav-item"><span class="nav-icon">○</span><span class="nav-label">Audiolivros</span></a>
+      <a href="perfil.html" class="nav-item"><span class="nav-icon">◐</span><span class="nav-label">Perfil</span></a>
+      <a href="guia.html" class="nav-item active"><span class="nav-icon">✦</span><span class="nav-label">Guia</span></a>
+    </nav>
+    <div class="sidebar-footer"><div class="system-status"><span class="status-dot"></span><span title="Seus dados ficam salvos neste navegador">Salvo localmente</span></div><div class="sidebar-version">v0.7.1</div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
+        <div class="page-breadcrumb"><span class="breadcrumb-root">LifeOS</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Guia</span></div>
+      </div>
+      <div class="topbar-right"><div class="topbar-datetime" id="topbarDatetime"></div></div>
+    </header>
+
+    <div class="content-body">
+      <div class="page-header">
+        <h1 class="page-title">Como usar o LifeOS</h1>
+        <p class="page-subtitle">Não sabe o que colocar? Siga a rotina abaixo e use as sugestões prontas no fim da página: um clique e elas entram nas suas Metas e Tarefas.</p>
+      </div>
+
+      <!-- Rotina -->
+      <section class="card">
+        <div class="card-title"><span class="card-title-icon">◈</span> Rotina de 5 minutos por dia</div>
+        <div class="routine">
+          <div class="routine-step">
+            <div class="routine-when">Manhã</div>
+            <div class="routine-title">Planeje o dia</div>
+            <p class="routine-text">Abra o Dashboard, escreva o <strong>Foco do Dia</strong> (a única coisa que precisa sair hoje) e adicione até 3 tarefas.</p>
+          </div>
+          <div class="routine-step">
+            <div class="routine-when">Durante o dia</div>
+            <div class="routine-title">Execute</div>
+            <p class="routine-text">Marque cada tarefa ao terminar. Tarefas com horário avisam na hora certa (com a aba aberta).</p>
+          </div>
+          <div class="routine-step">
+            <div class="routine-when">Noite</div>
+            <div class="routine-title">Registre</div>
+            <p class="routine-text">Marque o estudo de inglês, anote o que aprendeu e registre as candidaturas que mandou.</p>
+          </div>
+          <div class="routine-step">
+            <div class="routine-when">Domingo</div>
+            <div class="routine-title">Revise</div>
+            <p class="routine-text">Atualize a % de cada meta e escolha as prioridades da semana que vem.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- O que vai em cada página -->
+      <section class="card">
+        <div class="card-title"><span class="card-title-icon">◻</span> O que colocar em cada página</div>
+        <div class="pages-grid">
+          <a class="page-card" href="perfil.html">
+            <div class="page-card-head"><span class="page-card-icon">◐</span><span class="page-card-name">Perfil</span></div>
+            <p class="page-card-text">Comece aqui. Seu nome, o que você faz e o seu <strong>objetivo principal</strong>: o resto do painel serve a ele.</p>
+            <div class="page-card-ex">Ex.: "Conseguir meu primeiro emprego em TI até junho"</div>
+          </a>
+          <a class="page-card" href="metas.html">
+            <div class="page-card-head"><span class="page-card-icon">◎</span><span class="page-card-name">Metas</span></div>
+            <p class="page-card-text">As coisas grandes. Tenha de 2 a 4 ao mesmo tempo, com prazo. Atualize a % toda semana.</p>
+            <div class="page-card-ex">Ex.: "Inglês B2 até dezembro" · "Portfólio pronto em 30 dias"</div>
+          </a>
+          <a class="page-card" href="tarefas.html">
+            <div class="page-card-head"><span class="page-card-icon">◻</span><span class="page-card-name">Tarefas</span></div>
+            <p class="page-card-text">As metas quebradas em passos de menos de 1 hora. Coloque horário para receber o aviso.</p>
+            <div class="page-card-ex">Ex.: "09:00 · Estudar inglês 30 min"</div>
+          </a>
+          <a class="page-card" href="carreira.html">
+            <div class="page-card-head"><span class="page-card-icon">◇</span><span class="page-card-name">Carreira</span></div>
+            <p class="page-card-text">Cada vaga em que se candidatar. Mova de Aplicado → Triagem → Entrevista para ver o que funciona.</p>
+            <div class="page-card-ex">Ex.: "Empresa X · Dev Front-end Jr · link da vaga"</div>
+          </a>
+          <a class="page-card" href="ingles.html">
+            <div class="page-card-head"><span class="page-card-icon">◉</span><span class="page-card-name">Inglês</span></div>
+            <p class="page-card-text">Marque "estudei hoje" para manter o streak, salve palavras novas e anote o que fez no diário.</p>
+            <div class="page-card-ex">Ex.: "Assisti 1 episódio sem legenda · 10 palavras novas"</div>
+          </a>
+          <a class="page-card" href="audiolivros.html">
+            <div class="page-card-head"><span class="page-card-icon">○</span><span class="page-card-name">Audiolivros</span></div>
+            <p class="page-card-text">Livros para ouvir no ônibus ou na academia. Cole uma playlist do Spotify e acompanhe o progresso.</p>
+            <div class="page-card-ex">Ex.: "Hábitos Atômicos · Ouvindo · 40%"</div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Sugestões prontas -->
+      <section class="card">
+        <div class="card-title"><span class="card-title-icon">+</span> Sugestões prontas</div>
+        <div class="suggest-tabs" id="suggestTabs" role="tablist"></div>
+        <div class="suggest-cols">
+          <div>
+            <div class="suggest-heading">Metas</div>
+            <div class="suggest-list" id="suggestMetas"></div>
+          </div>
+          <div>
+            <div class="suggest-heading">Tarefas para hoje</div>
+            <div class="suggest-list" id="suggestTasks"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  // ================================================================
+  // LifeOS — Guia + sugestões prontas
+  // ================================================================
+  const SUGGESTIONS = {
+    carreira: {
+      label: 'Emprego / Carreira',
+      metas: [
+        { title: 'Conseguir meu primeiro emprego na área', tipo: 'longo', days: 180, desc: 'Candidaturas toda semana + portfólio + LinkedIn em dia.' },
+        { title: 'Montar um portfólio com 3 projetos', tipo: 'curto', days: 45, desc: 'Projetos publicados no GitHub com README caprichado.' },
+        { title: 'Mandar 10 candidaturas por semana', tipo: 'habito', days: 0, desc: 'Registrar cada uma na página Carreira.' },
+      ],
+      tasks: [
+        { title: 'Atualizar o LinkedIn (foto, título e sobre)', time: '10:00', priority: 'media' },
+        { title: 'Mandar 2 candidaturas', time: '14:00', priority: 'alta' },
+        { title: 'Trabalhar 1 hora no portfólio', time: '19:00', priority: 'media' },
+      ],
+    },
+    estudos: {
+      label: 'Estudos / Faculdade',
+      metas: [
+        { title: 'Passar em todas as matérias do semestre', tipo: 'longo', days: 120, desc: 'Acompanhar notas e entregas.' },
+        { title: 'Terminar um curso online', tipo: 'curto', days: 30, desc: 'Uma aula por dia até o fim.' },
+        { title: 'Estudar 1 hora por dia', tipo: 'habito', days: 0, desc: 'Sem celular por perto.' },
+      ],
+      tasks: [
+        { title: 'Revisar a matéria da última aula', time: '08:00', priority: 'media' },
+        { title: 'Fazer 1 aula do curso online', time: '18:00', priority: 'media' },
+        { title: 'Adiantar trabalho / lista de exercícios', time: '20:00', priority: 'alta' },
+      ],
+    },
+    ingles: {
+      label: 'Inglês',
+      metas: [
+        { title: 'Chegar no nível B2', tipo: 'longo', days: 240, desc: 'Estudo diário + conversação semanal.' },
+        { title: 'Aprender 300 palavras novas', tipo: 'curto', days: 60, desc: 'Cerca de 5 por dia na página Inglês.' },
+        { title: 'Estudar inglês todo dia', tipo: 'habito', days: 0, desc: 'Nem que sejam 15 minutos — o importante é o streak.' },
+      ],
+      tasks: [
+        { title: 'Estudar inglês 30 min', time: '07:30', priority: 'alta' },
+        { title: 'Assistir 1 episódio com legenda em inglês', time: '21:00', priority: 'baixa' },
+        { title: 'Salvar 5 palavras novas', time: '21:30', priority: 'baixa' },
+      ],
+    },
+    saude: {
+      label: 'Saúde',
+      metas: [
+        { title: 'Treinar 3x por semana', tipo: 'habito', days: 0, desc: 'Academia, corrida ou treino em casa.' },
+        { title: 'Dormir antes da meia-noite', tipo: 'habito', days: 0, desc: 'Celular longe da cama.' },
+        { title: 'Beber 2 litros de água por dia', tipo: 'curto', days: 30, desc: 'Garrafa sempre por perto.' },
+      ],
+      tasks: [
+        { title: 'Treino / caminhada de 30 min', time: '18:00', priority: 'media' },
+        { title: 'Preparar a marmita de amanhã', time: '20:30', priority: 'baixa' },
+        { title: 'Desligar telas e ir dormir', time: '23:30', priority: 'media' },
+      ],
+    },
+    financas: {
+      label: 'Finanças',
+      metas: [
+        { title: 'Montar uma reserva de emergência', tipo: 'longo', days: 365, desc: 'Guardar um valor fixo todo mês.' },
+        { title: 'Anotar todos os gastos por 30 dias', tipo: 'curto', days: 30, desc: 'Descobrir para onde o dinheiro vai.' },
+        { title: 'Guardar dinheiro assim que receber', tipo: 'habito', days: 0, desc: 'Primeiro guardar, depois gastar.' },
+      ],
+      tasks: [
+        { title: 'Anotar os gastos de hoje', time: '22:00', priority: 'media' },
+        { title: 'Revisar assinaturas e cancelar o que não uso', time: '19:00', priority: 'baixa' },
+        { title: 'Separar o valor da reserva do mês', time: '12:00', priority: 'alta' },
+      ],
+    },
+  };
+
+  const PRIORITY_LABEL = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
+  const TIPO_LABEL = { longo: 'Longo prazo', curto: 'Curto prazo', habito: 'Hábito' };
+
+  const $ = id => document.getElementById(id);
+  const readJSON = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+  };
+  const writeJSON = (key, value) => {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch { showToast('Não foi possível salvar.'); return false; }
+  };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function showToast(msg) {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+
+  // ── Já existe? (evita adicionar a mesma coisa duas vezes) ──
+  const norm = s => (s || '').trim().toLowerCase();
+  function hasMeta(title) {
+    return readJSON('lifeos_metas', []).some(m => norm(m.title) === norm(title));
+  }
+  function hasTaskToday(title) {
+    const today = new Date().toDateString();
+    return readJSON('lifeos_tasks', []).some(t => t.date === today && norm(t.title || t.text) === norm(title));
+  }
+
+  // ── Adicionar ──
+  function addMeta(s) {
+    if (hasMeta(s.title)) return;
+    const metas = readJSON('lifeos_metas', []);
+    let deadline = '';
+    if (s.days) {
+      const d = new Date(); d.setDate(d.getDate() + s.days);
+      deadline = d.toISOString().slice(0, 10);
+    }
+    metas.push({
+      id: Date.now().toString(), title: s.title, desc: s.desc || '',
+      tipo: s.tipo, deadline, progress: 0, status: 'ativa', created: Date.now(),
+    });
+    if (writeJSON('lifeos_metas', metas)) showToast('Meta adicionada! Veja em Metas.');
+  }
+
+  function addTask(s) {
+    if (hasTaskToday(s.title)) return;
+    const tasks = readJSON('lifeos_tasks', []);
+    tasks.push({
+      id: uid(), title: s.title, text: s.title, time: s.time,
+      priority: s.priority, done: false, date: new Date().toDateString(), created: Date.now(),
+    });
+    if (writeJSON('lifeos_tasks', tasks)) showToast('Tarefa adicionada para hoje!');
+  }
+
+  // ── Render ──
+  let currentCat = 'carreira';
+
+  function renderTabs() {
+    const wrap = $('suggestTabs');
+    wrap.innerHTML = '';
+    Object.entries(SUGGESTIONS).forEach(([key, cat]) => {
+      const b = document.createElement('button');
+      b.className = 'suggest-tab' + (key === currentCat ? ' active' : '');
+      b.textContent = cat.label;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', key === currentCat);
+      b.addEventListener('click', () => { currentCat = key; renderTabs(); renderLists(); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function item(title, meta, added, onAdd) {
+    const el = document.createElement('div');
+    el.className = 'suggest-item' + (added ? ' added' : '');
+    el.innerHTML = `
+      <div class="suggest-body">
+        <div class="suggest-title"></div>
+        <div class="suggest-meta"></div>
+      </div>
+      <button class="btn btn-sm ${added ? 'btn-ghost' : 'btn-ghost'}">${added ? 'Adicionada' : 'Adicionar'}</button>`;
+    el.querySelector('.suggest-title').textContent = title;
+    el.querySelector('.suggest-meta').textContent = meta;
+    el.querySelector('button').addEventListener('click', () => { onAdd(); renderLists(); });
+    return el;
+  }
+
+  function renderLists() {
+    const cat = SUGGESTIONS[currentCat];
+    const metasEl = $('suggestMetas'), tasksEl = $('suggestTasks');
+    metasEl.innerHTML = ''; tasksEl.innerHTML = '';
+
+    cat.metas.forEach(s => {
+      const meta = TIPO_LABEL[s.tipo] + (s.days ? ` · prazo em ${s.days} dias` : '');
+      metasEl.appendChild(item(s.title, meta, hasMeta(s.title), () => addMeta(s)));
+    });
+    cat.tasks.forEach(s => {
+      const meta = `${s.time} · prioridade ${PRIORITY_LABEL[s.priority]}`;
+      tasksEl.appendChild(item(s.title, meta, hasTaskToday(s.title), () => addTask(s)));
+    });
+  }
+
+  // ── Init ──
+  document.addEventListener('DOMContentLoaded', () => {
+    try { localStorage.setItem('lifeos_guide_seen', '1'); } catch {}
+    renderTabs();
+    renderLists();
+  });
+</script>
+<script src="../js/main.js"></script>
+<script src="../js/pwa.js"></script>
+</body>
+</html>
